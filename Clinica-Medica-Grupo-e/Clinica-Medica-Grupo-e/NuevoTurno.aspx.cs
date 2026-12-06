@@ -524,18 +524,25 @@ namespace Clinica_Medica_Grupo_e
 
                 if (idTurnoGenerado > 0)
                 {
+                    Session.Remove("MensajeCorreo");
                     if (chkEnviarCorreo.Checked)
                     {
                         try
                         {
                             Turno turnoCompleto = turnoNegocio.buscarPorId(idTurnoGenerado);   // con paciente, médico, número, etc.
                             new EmailNegocio("Confirmacion").EnviarCorreo(turnoCompleto, "Confirmacion");
+                            Session["CorreoEnviado"] = true;
                         }
                         catch (Exception ex)
                         {
                             // El turno ya está guardado: solo se avisa que el correo no salió
+                            Session["CorreoEnviado"] = false;
                             Session["MensajeCorreo"] = "El turno se guardó, pero no se pudo enviar el correo: " + ex.Message;
                         }
+                    }
+                    else
+                    {
+                        Session["CorreoEnviado"] = false;
                     }
 
                     Response.Redirect(string.Format("~/TurnoConfirmado.aspx?id={0}", idTurnoGenerado), false);

@@ -1,4 +1,4 @@
-﻿using dominio;
+using dominio;
 using System;
 using System.Globalization;
 using System.IO;
@@ -22,7 +22,6 @@ namespace negocio
             this.plantillaCorreo = File.ReadAllText(HttpContext.Current.Server.MapPath(urlPlantilla));
         }
 
-        // El asunto depende del motivo: EmailNegocio lo pide desde acá.
         public string ObtenerAsunto()
         {
             switch (motivoPlantilla)
@@ -44,7 +43,6 @@ namespace negocio
             return html.Remove(i, f + fin.Length - i);
         }
 
-        // Quita los bloques que no corresponden al motivo.
         private void preProcesamiento()
         {
             if (motivoPlantilla == MotivoNotificacionPaciente.Baja)
@@ -85,7 +83,6 @@ namespace negocio
             plantillaCorreo = plantillaCorreo.Replace("{{MOTIVO_NOTIFICACION}}", motivo);
             plantillaCorreo = plantillaCorreo.Replace("{{MENSAJE}}", mensaje);
 
-            // Datos que cargó el usuario: siempre con HtmlEncode.
             plantillaCorreo = plantillaCorreo.Replace("{{NOMBRE}}", HttpUtility.HtmlEncode(pacientePlantilla.Nombre));
             plantillaCorreo = plantillaCorreo.Replace("{{APELLIDO}}", HttpUtility.HtmlEncode(pacientePlantilla.Apellido));
             plantillaCorreo = plantillaCorreo.Replace("{{DNI}}", HttpUtility.HtmlEncode(pacientePlantilla.Dni));

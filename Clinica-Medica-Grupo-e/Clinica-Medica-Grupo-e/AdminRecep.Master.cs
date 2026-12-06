@@ -56,7 +56,8 @@ namespace Clinica_Medica_Grupo_e
             HyperLink[] links =
             {
                 lnkNavInicio, lnkNavTurnos, lnkNavNuevoTurno, lnkNavPacientes, lnkNavMedicos,
-                lnkNavEspecialidades, lnkNavTurnosTrabajo, lnkNavUsuarios, lnkNavEstadisticas,lnkNavObrasSociales
+                lnkNavEspecialidades, lnkNavTurnosTrabajo, lnkNavUsuarios, lnkNavEstadisticas, lnkNavObrasSociales,
+                lnkNavLogEmails
             };
 
             foreach (HyperLink link in links)
