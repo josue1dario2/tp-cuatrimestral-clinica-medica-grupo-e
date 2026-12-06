@@ -49,6 +49,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccesoDatos.cs" />
+    <Compile Include="EmailLogger.cs" />
     <Compile Include="EmailNegocio.cs" />
     <Compile Include="EmailService.cs" />
     <Compile Include="EspecialidadNegocio.cs" />

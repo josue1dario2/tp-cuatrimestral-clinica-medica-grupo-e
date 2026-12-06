@@ -70,6 +70,7 @@
     <Content Include="AdminRecep.Master" />
     <Content Include="FormularioModificarUsuario.aspx" />
     <Content Include="GestionObraSociales.aspx" />
+    <Content Include="LogEmails.aspx" />
     <Content Include="Login.aspx" />
     <Content Include="Master.Master" />
     <Content Include="CancelarTurno.aspx" />
@@ -153,6 +154,13 @@
     </Compile>
     <Compile Include="AdminRecep.Master.designer.cs">
       <DependentUpon>AdminRecep.Master</DependentUpon>
+    </Compile>
+    <Compile Include="LogEmails.aspx.cs">
+      <DependentUpon>LogEmails.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="LogEmails.aspx.designer.cs">
+      <DependentUpon>LogEmails.aspx</DependentUpon>
     </Compile>
     <Compile Include="Login.aspx.cs">
       <DependentUpon>Login.aspx</DependentUpon>

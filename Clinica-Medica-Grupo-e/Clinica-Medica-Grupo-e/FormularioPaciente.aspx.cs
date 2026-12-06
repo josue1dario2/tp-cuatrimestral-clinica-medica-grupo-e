@@ -205,10 +205,11 @@ namespace Clinica_Medica_Grupo_e
                 EmailNegocio email = new EmailNegocio();
                 email.EnviarCorreoPaciente(paciente, motivo);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // El alta, la modificación o la baja ya quedaron guardadas:
-                // si falla el correo, no se deshace la operación ni se va a Error.aspx.
+                // se registra el error en el log sin deshacer la operación.
+                EmailLogger.Error("FormularioPaciente", "No se pudo notificar al paciente (" + motivo + ").", ex);
             }
         }
     }

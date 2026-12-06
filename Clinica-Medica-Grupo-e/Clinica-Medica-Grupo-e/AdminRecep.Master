@@ -142,6 +142,10 @@
                             <span class="material-symbols-outlined">stethoscope</span>
                             <span>Médicos</span>
                         </asp:HyperLink>
+                        <asp:HyperLink ID="lnkNavLogEmails" runat="server" NavigateUrl="~/LogEmails.aspx" CssClass="nav-item-custom">
+                            <span class="material-symbols-outlined">mark_email_read</span>
+                            <span>Log de Emails</span>
+                        </asp:HyperLink>
 
                         <%-- Sección solo para el Administrador: ocultar con phMenuAdministracion.Visible = false para Recepción --%>
                         <asp:PlaceHolder ID="phMenuAdministracion" runat="server">
