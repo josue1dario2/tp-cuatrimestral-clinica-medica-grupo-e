@@ -1,4 +1,4 @@
-﻿using dominio;
+using dominio;
 using negocio;
 using System;
 using System.Collections.Generic;
@@ -591,14 +591,23 @@ namespace Clinica_Medica_Grupo_e
             switch (resultado)
             {
                 case 1:
-                    // El mensaje se arma antes de limpiar Session, porque LimpiarEstado borra la fecha y la hora elegidas.
-                    Session["MensajeTurnos"] = "Se reprogramó el turno #" + lblNumeroTurno.Text + " para el "
-                        + TextoFechaHora(FechaElegida.Value, HoraElegida.Value) + ".";
+                    // El mensaje y los datos anteriores se leen antes de limpiar Session.
+                    string avisoCorreo = string.Empty;
                     if (chkEnviarCorreo.Checked)
                     {
-                        enviarEmail((int)Session["idReprogTurno"]);
+                        try
+                        {
+                            enviarEmail(IdTurno, FechaActual, HoraActual, motivo);
+                        }
+                        catch (Exception ex)
+                        {
+                            avisoCorreo = " (No se pudo enviar el correo de aviso: " + ex.Message + ")";
+                        }
                     }
-                    
+
+                    Session["MensajeTurnos"] = "Se reprogramó el turno #" + lblNumeroTurno.Text + " para el "
+                        + TextoFechaHora(FechaElegida.Value, HoraElegida.Value) + "." + avisoCorreo;
+
                     Session.Remove("idReprogTurno");
                     LimpiarEstado();
                     Response.Redirect("~/Turnos.aspx");
@@ -694,10 +703,10 @@ namespace Clinica_Medica_Grupo_e
             return string.IsNullOrWhiteSpace(texto) ? "-" : texto;
         }
 
-        private void enviarEmail(int idTurno)
+        private void enviarEmail(int idTurno, DateTime fechaAnterior, int horaAnterior, string motivoReprogramacion)
         {
             Turno turno = new TurnoNegocio().buscarPorId(idTurno);
-            new EmailNegocio("Reprogramacion").EnviarCorreo(turno, "Reprogramacion");
+            new EmailNegocio("Reprogramacion").EnviarCorreo(turno, "Reprogramacion", fechaAnterior, horaAnterior, motivoReprogramacion);
         }
 
     }

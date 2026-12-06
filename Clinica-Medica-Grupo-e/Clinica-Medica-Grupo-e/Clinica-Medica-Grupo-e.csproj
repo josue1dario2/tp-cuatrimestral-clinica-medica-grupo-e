@@ -305,6 +305,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <None Include="AppSettingsSecrets.example.config" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

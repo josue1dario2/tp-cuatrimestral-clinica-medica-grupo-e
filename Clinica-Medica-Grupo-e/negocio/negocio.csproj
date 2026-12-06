@@ -58,6 +58,7 @@
     <Compile Include="ObraSocialNegocio.cs" />
     <Compile Include="PacienteNegocio.cs" />
     <Compile Include="PlanObraSocialNegocio.cs" />
+    <Compile Include="PlantillaAltaUsuarioNegocio.cs" />
     <Compile Include="PlantillasNegocio.cs" />
     <Compile Include="PlantillaUsuarioNegocio.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -43,16 +43,28 @@ namespace Clinica_Medica_Grupo_e
                         lblPacienteDni.Text = turno.Paciente.Dni;
                         lblPacienteTelefono.Text = !string.IsNullOrEmpty(turno.Paciente.Telefono) ? turno.Paciente.Telefono : "No informado";
 
-                        if (!string.IsNullOrEmpty(turno.Paciente.Email))
+                        string mensajeErrorCorreo = Session["MensajeCorreo"] as string;
+                        bool? correoEnviado = Session["CorreoEnviado"] as bool?;
+                        Session.Remove("MensajeCorreo");
+                        Session.Remove("CorreoEnviado");
+
+                        pnlEmailEnviado.Visible = false;
+                        pnlEmailError.Visible = false;
+                        pnlSinEmail.Visible = false;
+
+                        if (!string.IsNullOrWhiteSpace(mensajeErrorCorreo))
+                        {
+                            pnlEmailError.Visible = true;
+                            lblEmailError.Text = mensajeErrorCorreo;
+                        }
+                        else if (string.IsNullOrWhiteSpace(turno.Paciente.Email))
+                        {
+                            pnlSinEmail.Visible = true;
+                        }
+                        else if (correoEnviado != false)
                         {
                             pnlEmailEnviado.Visible = true;
-                            pnlSinEmail.Visible = false;
                             lblEmailConfirmacion.Text = turno.Paciente.Email;
-                        }
-                        else
-                        {
-                            pnlEmailEnviado.Visible = false;
-                            pnlSinEmail.Visible = true;
                         }
                     }
 

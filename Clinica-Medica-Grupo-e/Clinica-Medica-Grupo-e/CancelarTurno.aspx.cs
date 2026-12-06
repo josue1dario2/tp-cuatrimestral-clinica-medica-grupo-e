@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.Web.UI;
 using dominio;
@@ -108,12 +108,6 @@ namespace Clinica_Medica_Grupo_e
             try
             {
                 cancelado = new TurnoNegocio().cancelar(idTurno, motivo);
-                if (chkNotificarPaciente.Checked)
-                {
-                    enviarEmail(idTurno);
-                }
-                    
-
             }
             catch (Exception ex)
             {
@@ -127,14 +121,22 @@ namespace Clinica_Medica_Grupo_e
                 return;
             }
 
+            string avisoCorreo = string.Empty;
             if (chkNotificarPaciente.Checked)
             {
-                // TODO: enviar el email de aviso al paciente.
+                try
+                {
+                    enviarEmail(idTurno, motivo);
+                }
+                catch (Exception ex)
+                {
+                    avisoCorreo = " (No se pudo enviar el correo de aviso: " + ex.Message + ")";
+                }
             }
 
             // 3) Volver al listado. Turnos.aspx lee este mensaje de la sesión y lo muestra en verde.
             Session["MensajeTurnos"] = "Se canceló el turno " + lblCodigo.Text + " de " + lblPaciente.Text
-                + ". El horario quedó libre en la agenda.";
+                + ". El horario quedó libre en la agenda." + avisoCorreo;
             Response.Redirect("~/Turnos.aspx");
         }
 
@@ -201,10 +203,10 @@ namespace Clinica_Medica_Grupo_e
             return long.TryParse(dni, out numero) ? numero.ToString("#,0", Cultura) : dni;
         }
 
-        private void enviarEmail(int idTurno)
+        private void enviarEmail(int idTurno, string motivoCancelacion)
         {
             Turno turno = new TurnoNegocio().buscarPorId(idTurno);
-            new EmailNegocio("Cancelacion").EnviarCorreo(turno, "Cancelacion");
+            new EmailNegocio("Cancelacion").EnviarCorreo(turno, "Cancelacion", motivoDetalle: motivoCancelacion);
         }
     }
 }

@@ -1,23 +1,21 @@
-﻿using dominio;
+using dominio;
 using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Configuration;
 
 namespace negocio
 {
     public class EmailNegocio
     {
-        private string dirEmail = "admin@clinicamedica.com";
+        private string dirEmail;
         private string asuntoEmail;
 
         public EmailNegocio()
         {
+            string fallback = ConfigurationManager.AppSettings["EmailAdminFallback"];
+            dirEmail = string.IsNullOrWhiteSpace(fallback) ? "admin@clinicamedica.com" : fallback.Trim();
         }
 
-        public EmailNegocio(String asuntoEmail)
+        public EmailNegocio(String asuntoEmail) : this()
         {
             this.asuntoEmail = ObtenerAsunto(asuntoEmail);
         }
@@ -57,32 +55,38 @@ namespace negocio
             return paciente.Email;
         }
 
-        public string EnviarCorreo(Turno turno, string asuntoEmail)
+        public string EnviarCorreoAltaUsuario(Usuario usuario, string contrasenaInicial, string urlIngreso, Medico medicoAsociado = null)
+        {
+            if (usuario == null || string.IsNullOrWhiteSpace(usuario.Email))
+                return string.Empty;
+
+            PlantillaAltaUsuarioNegocio plantilla = new PlantillaAltaUsuarioNegocio(usuario, contrasenaInicial, urlIngreso, medicoAsociado);
+            string cuerpo = plantilla.ProcesarPlantilla();
+
+            EmailService email = new EmailService();
+            email.armarCorreo(usuario.Email, plantilla.ObtenerAsunto(), cuerpo);
+            email.enviarEmail();
+            return usuario.Email;
+        }
+
+        public string EnviarCorreo(Turno turno, string asuntoEmail,
+            DateTime? fechaAnterior = null, int? horaAnterior = null, string motivoDetalle = null)
         {
             string resultado = string.Empty;
             EmailService email = new EmailService();
-            try
+            PlantillasNegocio plNegocio = new PlantillasNegocio(asuntoEmail, turno, fechaAnterior, horaAnterior, motivoDetalle);
+            string cuerpo = plNegocio.ProcesarPlantilla();
+            string asunto = string.IsNullOrWhiteSpace(this.asuntoEmail) ? ObtenerAsunto(asuntoEmail) : this.asuntoEmail;
+            string destino = string.IsNullOrWhiteSpace(turno.Paciente.Email) ? dirEmail : turno.Paciente.Email;
+
+            if (cuerpo != null)
             {
-                PlantillasNegocio plNegocio = new PlantillasNegocio(asuntoEmail, turno);
-                string cuerpo = plNegocio.ProcesarPlantilla();
-                dirEmail = turno.Paciente.Email == null ? dirEmail : turno.Paciente.Email;
-                if (cuerpo != null)
-                {
-                    email.armarCorreo(dirEmail, this.asuntoEmail, cuerpo);
-                    email.enviarEmail();
-                    resultado = dirEmail;
-
-                }
-
-            }
-            catch (Exception ex)
-            {
-
-                throw ex;
+                email.armarCorreo(destino, asunto, cuerpo);
+                email.enviarEmail();
+                resultado = destino;
             }
 
             return resultado;
-
         }
 
 

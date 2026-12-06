@@ -231,7 +231,7 @@ namespace Clinica_Medica_Grupo_e
             {
                 MailAddress confirmarCorreo = new MailAddress(correo);
             }
-            catch (FormatException ex)
+            catch (FormatException)
             {
 
                 pnlMensajeUsuario.Visible = true;
@@ -312,6 +312,19 @@ namespace Clinica_Medica_Grupo_e
 
                 negocio.RegistrarUsuario(nuevo, idmedico);
 
+                string avisoCorreo = string.Empty;
+                try
+                {
+                    Medico medicoAsociado = idmedico.HasValue ? new MedicoNegocio().buscarPorId(idmedico.Value) : null;
+                    string urlIngreso = new Uri(Request.Url, ResolveUrl("~/Login.aspx")).AbsoluteUri;
+                    new EmailNegocio().EnviarCorreoAltaUsuario(nuevo, pass, urlIngreso, medicoAsociado);
+                    avisoCorreo = " Se envió el correo de bienvenida a " + correo + ".";
+                }
+                catch (Exception exMail)
+                {
+                    avisoCorreo = " (No se pudo enviar el correo de bienvenida: " + exMail.Message + ")";
+                }
+
                 txtNombreAgregar.Text = "";
                 txtNonbreUsuarioAgregar.Text = "";
                 txtCorreoAgregar.Text = "";
@@ -333,7 +346,7 @@ namespace Clinica_Medica_Grupo_e
                 pnlMensajeUsuario.Style["background-color"] = "#d1f2d9";
                 pnlMensajeUsuario.Style["color"] = "#005320";
 
-                lblmensajefinal.Text = "Usuario creado correctamente.";
+                lblmensajefinal.Text = "Usuario creado correctamente." + avisoCorreo;
             }
             catch (SqlException ex)
             {
