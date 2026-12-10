@@ -34,6 +34,9 @@
     <EmbeddedResource Include="script_db\MIGRACION_ESTRUCTURA.sql">
       <LogicalName>negocio.script_db.MIGRACION_ESTRUCTURA.sql</LogicalName>
     </EmbeddedResource>
+    <EmbeddedResource Include="script_db\SEED_DATOS_PRUEBA.sql">
+      <LogicalName>negocio.script_db.SEED_DATOS_PRUEBA.sql</LogicalName>
+    </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System" />

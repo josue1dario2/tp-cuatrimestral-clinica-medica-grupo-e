@@ -12,6 +12,7 @@ namespace negocio
     {
 
         private const string NombreRecursoMigracion = "negocio.script_db.MIGRACION_ESTRUCTURA.sql";
+        private const string NombreRecursoSeed = "negocio.script_db.SEED_DATOS_PRUEBA.sql";
 
         public static void AsegurarEstructura()
         {
@@ -636,6 +637,8 @@ namespace negocio
                             (16, 'Plan 800', 1), (16, 'Plan 2000', 1), (16, 'Plan 3000', 1), (16, 'Plan 4000', 1),
                             (17, 'Plan L200', 1), (17, 'Plan L300', 1), (17, 'Plan L600', 1), (17, 'Plan L700', 1);
                         END");
+
+                    AplicarScriptEmbebido(conexion, NombreRecursoSeed);
                 }
             }
             catch (Exception ex)
@@ -647,7 +650,12 @@ namespace negocio
 
         private static void AplicarMigracion(SqlConnection conexion)
         {
-            string sql = LeerScriptMigracion();
+            AplicarScriptEmbebido(conexion, NombreRecursoMigracion);
+        }
+
+        private static void AplicarScriptEmbebido(SqlConnection conexion, string nombreRecurso)
+        {
+            string sql = LeerScriptEmbebido(nombreRecurso);
 
             if (string.IsNullOrEmpty(sql))
                 return;
@@ -656,7 +664,7 @@ namespace negocio
 
             foreach (string lote in lotes)
             {
-                if (lote.Length == 0)
+                if (string.IsNullOrWhiteSpace(lote))
                     continue;
 
                 using (SqlCommand comando = new SqlCommand(lote, conexion))
@@ -696,12 +704,11 @@ namespace negocio
             return lotes.ToArray();
         }
 
-        private static string LeerScriptMigracion()
+        private static string LeerScriptEmbebido(string ruta)
         {
             try
             {
                 Assembly assembly = typeof(InicializadorBD).Assembly;
-                string ruta = NombreRecursoMigracion;
 
                 if (!nombreRecursoExiste(assembly, ruta))
                     return null;
@@ -720,7 +727,7 @@ namespace negocio
             catch (Exception ex)
             {
                 System.Diagnostics.Trace.TraceWarning(
-                    "InicializadorBD: no se pudo leer el script de migracion embebido. " + ex.Message);
+                    "InicializadorBD: no se pudo leer el script embebido '" + ruta + "'. " + ex.Message);
                 return null;
             }
         }
