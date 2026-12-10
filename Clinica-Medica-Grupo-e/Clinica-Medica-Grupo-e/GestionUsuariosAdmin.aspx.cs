@@ -114,18 +114,22 @@ namespace Clinica_Medica_Grupo_e
 
         protected void chkEstado_CheckedChanged(object sender, EventArgs e)
         {
-            CheckBox chk = (CheckBox)sender;
+            try
+            {
+                CheckBox chk = (CheckBox)sender;
+                GridViewRow fila = (GridViewRow)chk.NamingContainer;
+                int id = (int)dgvUsuarios.DataKeys[fila.RowIndex].Value;
 
-            GridViewRow fila = (GridViewRow)chk.NamingContainer;
+                UsuarioNegocio usuario = new UsuarioNegocio();
+                usuario.modificarEstado(id);
 
-            int id = (int)dgvUsuarios.DataKeys[fila.RowIndex].Value;
-
-            UsuarioNegocio usuario = new UsuarioNegocio();
-
-            usuario.modificarEstado(id);
-
-            CargarUsuarios();
-
+                CargarUsuarios();
+            }
+            catch (Exception ex)
+            {
+                Session["error"] = ex.ToString();
+                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+            }
         }
 
         protected void dgvUsuarios_PageIndexChanging(object sender, GridViewPageEventArgs e)

@@ -10,15 +10,24 @@ namespace Clinica_Medica_Grupo_e
     {
         private static readonly CultureInfo Cultura = new CultureInfo("es-AR");
 
+        private int IdTurnoAutorizado
+        {
+            get { return ViewState["CancelarTurno_IdTurno"] == null ? 0 : (int)ViewState["CancelarTurno_IdTurno"]; }
+            set { ViewState["CancelarTurno_IdTurno"] = value; }
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Seguridad.RequiereAdminORecep(this))
+                return;
+
             if (!IsPostBack)
             {
+                IdTurnoAutorizado = 0;
                 lblBreadcrumbNumero.Text = "";
 
-                // Se llega desde Turnos.aspx con CancelarTurno.aspx?id=5
                 int idTurno;
-                if (!int.TryParse(Request.QueryString["id"], out idTurno))
+                if (!int.TryParse(Request.QueryString["id"], out idTurno) || idTurno <= 0)
                 {
                     MostrarNoDisponible("No se indicó qué turno cancelar. Volvé al listado y elegí uno.");
                     return;
@@ -36,10 +45,6 @@ namespace Clinica_Medica_Grupo_e
         }
 
 
-        // Carga de datos
-
-
-        // Busca el turno y completa los datos de la tarjeta.
         private void CargarTurno(int idTurno)
         {
             Turno turno = new TurnoNegocio().buscarPorId(idTurno);
@@ -51,7 +56,6 @@ namespace Clinica_Medica_Grupo_e
 
             lblBreadcrumbNumero.Text = "#" + turno.NumeroTurno;
 
-            // Solo se cancelan turnos Nuevos o Reprogramados (igual que PuedeCancelar en Turnos.aspx.cs).
             if (turno.Estado != EstadoTurno.Nuevo && turno.Estado != EstadoTurno.Reprogramado)
             {
                 MostrarNoDisponible("El turno #" + turno.NumeroTurno + " está " + TextoEstado(turno.Estado).ToLower()
@@ -59,6 +63,7 @@ namespace Clinica_Medica_Grupo_e
                 return;
             }
 
+            IdTurnoAutorizado = turno.Id;
             hfIdTurno.Value = turno.Id.ToString();
 
             lblCodigo.Text = "#" + turno.NumeroTurno;
@@ -76,15 +81,11 @@ namespace Clinica_Medica_Grupo_e
         }
 
 
-        // Eventos
-
-
         protected void btnConfirmarCancelacion_Click(object sender, EventArgs e)
         {
             pnlError.Visible = false;
             string motivo = txtMotivoCancelacion.Text.Trim();
 
-            // 1) Validaciones
             if (motivo.Length < 5)
             {
                 MostrarError("Escribí el motivo de la cancelación (al menos 5 caracteres).");
@@ -96,14 +97,20 @@ namespace Clinica_Medica_Grupo_e
                 return;
             }
 
-            int idTurno;
-            if (!int.TryParse(hfIdTurno.Value, out idTurno))
+            int idTurno = IdTurnoAutorizado;
+            if (idTurno <= 0)
             {
                 MostrarNoDisponible("No se encontró el turno a cancelar. Volvé al listado y elegilo de nuevo.");
                 return;
             }
 
-            // 2) Cancelar
+            int idFormulario;
+            if (!int.TryParse(hfIdTurno.Value, out idFormulario) || idFormulario != idTurno)
+            {
+                MostrarNoDisponible("Los datos del turno fueron modificados de forma inválida. Volvé al listado y elegilo de nuevo.");
+                return;
+            }
+
             bool cancelado;
             try
             {
@@ -134,24 +141,19 @@ namespace Clinica_Medica_Grupo_e
                 }
             }
 
-            // 3) Volver al listado. Turnos.aspx lee este mensaje de la sesión y lo muestra en verde.
             Session["MensajeTurnos"] = "Se canceló el turno " + lblCodigo.Text + " de " + lblPaciente.Text
                 + ". El horario quedó libre en la agenda." + avisoCorreo;
-            Response.Redirect("~/Turnos.aspx");
+            Seguridad.RedirigirSeguro(this, "~/Turnos.aspx");
         }
 
 
-        // Mensajes
 
-
-        // Error que permite corregir y volver a intentar (el formulario sigue visible).
         private void MostrarError(string mensaje)
         {
             lblError.Text = mensaje;
             pnlError.Visible = true;
         }
 
-        // Error sin vuelta atrás: se oculta el formulario y solo queda volver al listado.
         private void MostrarNoDisponible(string mensaje)
         {
             MostrarError(mensaje);
@@ -159,10 +161,6 @@ namespace Clinica_Medica_Grupo_e
         }
 
 
-        // Ayudantes de formato (los mismos que usa Turnos.aspx.cs)
-
-
-        // "OSDE 310", "Galeno" o "Particular".
         private static string TextoCobertura(Turno turno)
         {
             if (turno.ObraSocial == null)
@@ -196,7 +194,6 @@ namespace Clinica_Medica_Grupo_e
             }
         }
 
-        // "35111222" -> "35.111.222".
         private static string FormatearDni(string dni)
         {
             long numero;

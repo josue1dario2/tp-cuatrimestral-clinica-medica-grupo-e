@@ -57,12 +57,12 @@
                     <div class="d-flex align-items-center gap-2 pt-2 border-top">
                         <asp:Button ID="btnAceptar" runat="server" Text="Aceptar" CssClass="btn btn-teal px-4 fw-semibold shadow-sm" OnClick="btnAceptar_Click" />
                         <a href="Medicos.aspx" class="btn btn-light border px-4 text-secondary">Cancelar</a>
-                        <% if (Request.QueryString["id"] != null) { %>
+                        <% if (EsModificacion) { %>
                         <asp:Button ID="btnEliminar" runat="server" Text="Eliminar" CssClass="btn btn-danger ms-auto px-3" OnClick="btnEliminar_Click" />
                         <% } %>
                     </div>
 
-                    <% if (ConfirmaEliminacion) { %>
+                    <% if (EsModificacion && ConfirmaEliminacion) { %>
                     <div class="alert alert-warning border mt-4 p-3 rounded">
                         <h5 class="h6 text-danger fw-bold mb-2">¿Está seguro de eliminar a este médico?</h5>
                         <p class="small text-muted mb-3">Esta acción dará de baja lógica al profesional en el sistema.</p>

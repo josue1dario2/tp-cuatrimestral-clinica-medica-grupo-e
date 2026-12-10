@@ -1,6 +1,10 @@
-﻿<%@ Page Title="Reprogramar turno" Language="C#" MasterPageFile="~/AdminRecep.Master" AutoEventWireup="true" CodeBehind="ReprogramarTurno.aspx.cs" Inherits="Clinica_Medica_Grupo_e.ReprogramarTurno" MaintainScrollPositionOnPostback="true" %>
+<%@ Page Title="Reprogramar turno" Language="C#" MasterPageFile="~/AdminRecep.Master" AutoEventWireup="true" CodeBehind="ReprogramarTurno.aspx.cs" Inherits="Clinica_Medica_Grupo_e.ReprogramarTurno" MaintainScrollPositionOnPostback="true" %>
 
 <asp:Content ID="cntHead" ContentPlaceHolderID="head" runat="server">
+    <% if (EsUsuarioMedico) { %>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+    <link href='<%= ResolveUrl("~/Content/admin.css") %>' rel="stylesheet" />
+    <% } %>
 </asp:Content>
 
 <asp:Content ID="cntMain" ContentPlaceHolderID="MainContent" runat="server">

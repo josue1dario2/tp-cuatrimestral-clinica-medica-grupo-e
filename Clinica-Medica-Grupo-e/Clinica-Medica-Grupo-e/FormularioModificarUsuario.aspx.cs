@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -11,52 +11,67 @@ namespace Clinica_Medica_Grupo_e
 {
     public partial class FormularioModificarUsuario : System.Web.UI.Page
     {
+        private bool TryObtenerParametros(out int id, out string modo)
+        {
+            id = 0;
+            modo = (Request.QueryString["modo"] ?? string.Empty).Trim().ToLowerInvariant();
+
+            if (!int.TryParse(Request.QueryString["id"], out id) || id <= 0)
+                return false;
+
+            return modo == "datos" || modo == "password";
+        }
+
         protected void Page_Load(object sender, EventArgs e)
         {
-            int id = int.Parse(Request.QueryString["id"]);
-            
-            string modo = Request.QueryString["modo"];
+            if (!Seguridad.RequiereAdmin(this))
+                return;
 
-            if(modo=="datos")
+            int id;
+            string modo;
+            if (!TryObtenerParametros(out id, out modo))
             {
-                divContraseñas.Visible=false;
-
-
-
+                Seguridad.RedirigirSeguro(this, "~/GestionUsuariosAdmin.aspx");
+                return;
             }
-            else if (modo=="password")
+
+            if (modo == "datos")
             {
-                    divMail.Visible = false;
-                    divNombreUsuario.Visible = false;
+                divContraseñas.Visible = false;
+            }
+            else if (modo == "password")
+            {
+                divMail.Visible = false;
+                divNombreUsuario.Visible = false;
             }
 
             if (!IsPostBack)
             {
-
                 UsuarioNegocio negocio = new UsuarioNegocio();
                 Usuario usuario = negocio.StoredBuscarPorID(id);
 
                 if (usuario == null)
                 {
-                    Response.Redirect("GestionUsuariosAdmin.aspx");
-                        return;
+                    Seguridad.RedirigirSeguro(this, "~/GestionUsuariosAdmin.aspx");
+                    return;
                 }
                 else
                 {
                     txtNombreUsuario.Text = usuario.NombreUsuario;
                     txtEmail.Text = usuario.Email;
-                 
                 }
-               
-
-
             }
         }
 
         protected void btnAceptar_Click(object sender, EventArgs e)
         {
-            int id = int.Parse(Request.QueryString["id"]);
-            string modo = Request.QueryString["modo"];
+            int id;
+            string modo;
+            if (!TryObtenerParametros(out id, out modo))
+            {
+                Seguridad.RedirigirSeguro(this, "~/GestionUsuariosAdmin.aspx");
+                return;
+            }
 
             UsuarioNegocio negocio = new UsuarioNegocio();
 
@@ -64,7 +79,7 @@ namespace Clinica_Medica_Grupo_e
 
             if (modificado == null)
             {
-                Response.Redirect("GestionUsuariosAdmin.aspx");
+                Seguridad.RedirigirSeguro(this, "~/GestionUsuariosAdmin.aspx");
                 return;
             }
 
@@ -112,9 +127,24 @@ namespace Clinica_Medica_Grupo_e
                 modificado.Pass = txtContraseña.Text;
             }
 
-            negocio.ModificarUsuario(modificado);
+            try
+            {
+                negocio.ModificarUsuario(modificado);
+            }
+            catch (ArgumentException ex)
+            {
+                lblErrorValidacion.Text = ex.Message;
+                lblErrorValidacion.Visible = true;
+                return;
+            }
+            catch (Exception ex)
+            {
+                lblErrorValidacion.Text = "No se pudo modificar el usuario: " + ex.Message;
+                lblErrorValidacion.Visible = true;
+                return;
+            }
 
-            Response.Redirect("GestionUsuariosAdmin.aspx");
+            Seguridad.RedirigirSeguro(this, "~/GestionUsuariosAdmin.aspx");
         }
     }
 }

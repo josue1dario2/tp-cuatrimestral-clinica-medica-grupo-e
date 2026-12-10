@@ -169,17 +169,21 @@ namespace Clinica_Medica_Grupo_e
 
         protected void chkEstado_CheckedChanged(object sender, EventArgs e)
         {
-            CheckBox chk = (CheckBox)sender;
+            try
+            {
+                CheckBox chk = (CheckBox)sender;
+                GridViewRow fila = (GridViewRow)chk.NamingContainer;
+                int id = (int)dgvObrasSociales.DataKeys[fila.RowIndex].Value;
 
-            GridViewRow fila = (GridViewRow)chk.NamingContainer;
+                ObraSocialNegocio negocio = new ObraSocialNegocio();
+                negocio.ModificarEstadoSP(id);
 
-            int id = (int)dgvObrasSociales.DataKeys[fila.RowIndex].Value;
-
-            ObraSocialNegocio negocio = new ObraSocialNegocio();
-
-            negocio.ModificarEstadoSP(id);
-
-            AplicarFiltrosdgv();
+                AplicarFiltrosdgv();
+            }
+            catch (Exception ex)
+            {
+                MostrarMensaje(ex.Message, false);
+            }
         }
 
         protected void btnEditar_Click(object sender, EventArgs e)

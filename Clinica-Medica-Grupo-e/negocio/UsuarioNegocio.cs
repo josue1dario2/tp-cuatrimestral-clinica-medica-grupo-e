@@ -62,6 +62,9 @@ namespace negocio
 
         public Usuario BuscarPorID(int id)
         {
+            if (id <= 0)
+                return null;
+
             List<Usuario> Lista = ListarUsuarios();
 
             return Lista.FirstOrDefault(m => m.Id == id);
@@ -70,6 +73,24 @@ namespace negocio
 
         public void RegistrarUsuario(Usuario nuevo, int? idMedico)
         {
+            if (nuevo == null)
+                throw new ArgumentNullException("nuevo", "Los datos del usuario son obligatorios.");
+
+            if (string.IsNullOrWhiteSpace(nuevo.NombreUsuario))
+                throw new ArgumentException("El nombre de usuario es obligatorio.", "nuevo");
+
+            if (string.IsNullOrWhiteSpace(nuevo.Email))
+                throw new ArgumentException("El correo electrónico es obligatorio.", "nuevo");
+
+            if (string.IsNullOrWhiteSpace(nuevo.Pass))
+                throw new ArgumentException("La contraseña es obligatoria.", "nuevo");
+
+            if (!Enum.IsDefined(typeof(TipoUsuario), nuevo.TipoUsuario))
+                throw new ArgumentException("El tipo de usuario indicado no es válido.", "nuevo");
+
+            if (idMedico.HasValue && idMedico.Value <= 0)
+                throw new ArgumentException("El identificador del médico asociado debe ser mayor a cero.", "idMedico");
+
             AccesoDatos datos = new AccesoDatos();
             try
             {
@@ -104,6 +125,21 @@ namespace negocio
 
         public void ModificarUsuario(Usuario modificado)
         {
+            if (modificado == null)
+                throw new ArgumentNullException("modificado", "Los datos del usuario son obligatorios.");
+
+            if (modificado.Id <= 0)
+                throw new ArgumentException("El identificador del usuario debe ser mayor a cero.", "modificado");
+
+            if (string.IsNullOrWhiteSpace(modificado.NombreUsuario))
+                throw new ArgumentException("El nombre de usuario es obligatorio.", "modificado");
+
+            if (string.IsNullOrWhiteSpace(modificado.Email))
+                throw new ArgumentException("El correo electrónico es obligatorio.", "modificado");
+
+            if (string.IsNullOrWhiteSpace(modificado.Pass))
+                throw new ArgumentException("La contraseña es obligatoria.", "modificado");
+
             AccesoDatos datos = new AccesoDatos();
 
 
@@ -133,6 +169,9 @@ namespace negocio
 
         public void modificarEstado(int id)
         {
+            if (id <= 0)
+                throw new ArgumentException("El identificador del usuario debe ser mayor a cero.", "id");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -155,6 +194,9 @@ namespace negocio
 
         public void ActualizarUltimaConexion(int id)
         {
+            if (id <= 0)
+                throw new ArgumentException("El identificador del usuario debe ser mayor a cero.", "id");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -234,6 +276,9 @@ namespace negocio
 
         public Usuario StoredBuscarPorID(int id)
         {
+            if (id <= 0)
+                return null;
+
             Usuario buscado = null;
             AccesoDatos datos = new AccesoDatos();
             try
@@ -284,6 +329,8 @@ namespace negocio
 
         public Usuario BuscarUsuarioPorNombreUsuario(string nombreUsuario)
         {
+            if (string.IsNullOrWhiteSpace(nombreUsuario))
+                return null;
 
             AccesoDatos datos = new AccesoDatos();
             Usuario aBuscar = null;

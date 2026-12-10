@@ -30,8 +30,10 @@ namespace Clinica_Medica_Grupo_e
         {
             if (!IsPostBack)
             {
-                // La Session no se borra sola: cada visita arranca en el día de hoy.
+                // La Session no se borra sola: cada visita arranca en el día de hoy y sin IDs transitorios pendientes.
                 Session.Remove("MisTurnos_FechaSeleccionada");
+                Session.Remove("idAtencionTurno");
+                Session.Remove("idReprogTurno");
                 CargarAgenda();
             }
         }
@@ -385,11 +387,15 @@ namespace Clinica_Medica_Grupo_e
 
         protected void rptMisTurnos_ItemCommand(object source, RepeaterCommandEventArgs e)
         {
-            // e.CommandName == AccionComando (Atender, VerFicha, VerMotivo), e.CommandArgument == IdTurno
-            //
-            // Para "Atender": cargar los datos del turno en el modal (hfIdTurnoModal, lblModalPaciente, ...) y abrirlo:
-            //   ClientScript.RegisterStartupScript(GetType(), "modalAtencion",
-            //       "document.addEventListener('DOMContentLoaded', abrirModalAtencion);", true);
+            if (e.CommandName == "Atender" || e.CommandName == "VerFicha" || e.CommandName == "VerMotivo")
+            {
+                int idTurno;
+                if (!int.TryParse(Convert.ToString(e.CommandArgument), out idTurno) || idTurno <= 0)
+                    return;
+
+                Session["idAtencionTurno"] = idTurno;
+                Seguridad.RedirigirSeguro(this, "~/AtencionTurno.aspx");
+            }
         }
 
         // ----- Modal de atención -----

@@ -15,6 +15,12 @@ namespace negocio
         /// Cierra el turno (Estado Cerrado) y guarda la atención, en una sola transacción.
         public int cerrarTurno(Atencion atencion, int idMedico)
         {
+            if (atencion == null || atencion.Turno == null || atencion.Turno.Id <= 0 || idMedico <= 0)
+                return RESULTADO_NO_PENDIENTE;
+
+            if (string.IsNullOrWhiteSpace(atencion.Evolucion))
+                throw new ArgumentException("La evolución clínica es obligatoria.", "atencion");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -40,6 +46,9 @@ namespace negocio
         /// Marca el turno como No asistió. Devuelve los mismos códigos que cerrarTurno.
         public int marcarNoAsistio(int idTurno, int idMedico)
         {
+            if (idTurno <= 0 || idMedico <= 0)
+                return RESULTADO_NO_PENDIENTE;
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -58,6 +67,9 @@ namespace negocio
         /// Atención registrada de un turno, o null si el turno no tiene.
         public Atencion buscarPorTurno(int idTurno)
         {
+            if (idTurno <= 0)
+                return null;
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -78,6 +90,9 @@ namespace negocio
         public List<Atencion> listarAnteriores(int idPaciente, int idMedico, int idTurnoActual)
         {
             List<Atencion> lista = new List<Atencion>();
+            if (idPaciente <= 0 || idMedico <= 0)
+                return lista;
+
             AccesoDatos datos = new AccesoDatos();
 
             try

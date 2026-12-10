@@ -46,12 +46,18 @@ namespace negocio
 
         public Especialidad buscarPorId(int id)
         {
+            if (id <= 0)
+                return null;
+
             List<Especialidad> lista = listar(id.ToString());
             return lista.Count > 0 ? lista[0] : null;
         }
 
         public bool existe(string descripcion, int id = 0)
         {
+            if (string.IsNullOrWhiteSpace(descripcion))
+                return false;
+
             AccesoDatos datos = new AccesoDatos();
             try
             {
@@ -84,6 +90,12 @@ namespace negocio
 
         public void agregar(Especialidad nuevo)
         {
+            if (nuevo == null)
+                throw new ArgumentNullException("nuevo", "Los datos de la especialidad son obligatorios.");
+
+            if (string.IsNullOrWhiteSpace(nuevo.Descripcion))
+                throw new ArgumentException("La descripción de la especialidad es obligatoria.", "nuevo");
+
             if (existe(nuevo.Descripcion))
             {
                 throw new Exception("Ya existe una especialidad registrada con la descripción '" + nuevo.Descripcion.Trim() + "'.");
@@ -109,6 +121,15 @@ namespace negocio
 
         public void modificar(Especialidad mod)
         {
+            if (mod == null)
+                throw new ArgumentNullException("mod", "Los datos de la especialidad son obligatorios.");
+
+            if (mod.Id <= 0)
+                throw new ArgumentException("El identificador de la especialidad debe ser mayor a cero.", "mod");
+
+            if (string.IsNullOrWhiteSpace(mod.Descripcion))
+                throw new ArgumentException("La descripción de la especialidad es obligatoria.", "mod");
+
             if (existe(mod.Descripcion, mod.Id))
             {
                 throw new Exception("Ya existe otra especialidad registrada con la descripción '" + mod.Descripcion.Trim() + "'.");
@@ -135,6 +156,9 @@ namespace negocio
 
         public void eliminar(int id)
         {
+            if (id <= 0)
+                throw new ArgumentException("El identificador de la especialidad debe ser mayor a cero.", "id");
+
             AccesoDatos datos = new AccesoDatos();
 
             try

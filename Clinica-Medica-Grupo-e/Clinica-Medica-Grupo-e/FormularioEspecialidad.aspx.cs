@@ -10,40 +10,64 @@ namespace Clinica_Medica_Grupo_e
     {
         public bool ConfirmaEliminacion
         {
-            get { return Session["FormularioEspecialidad_ConfirmaEliminacion"] != null && (bool)Session["FormularioEspecialidad_ConfirmaEliminacion"]; }
-            set { Session["FormularioEspecialidad_ConfirmaEliminacion"] = value; }
+            get { return ViewState["FormularioEspecialidad_ConfirmaEliminacion"] != null && (bool)ViewState["FormularioEspecialidad_ConfirmaEliminacion"]; }
+            set { ViewState["FormularioEspecialidad_ConfirmaEliminacion"] = value; }
+        }
+
+        private int IdEspecialidadQueryString
+        {
+            get
+            {
+                int id;
+                return int.TryParse(Request.QueryString["id"], out id) && id > 0 ? id : 0;
+            }
+        }
+
+        public bool EsModificacion
+        {
+            get { return IdEspecialidadQueryString > 0; }
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Seguridad.RequiereAdmin(this))
+                return;
+
             lblErrorValidacion.Visible = false;
+
+            if (Request.QueryString["id"] != null && IdEspecialidadQueryString <= 0)
+            {
+                Seguridad.RedirigirSeguro(this, "~/EspecialidadesLista.aspx");
+                return;
+            }
 
             if (!IsPostBack)
             {
                 ConfirmaEliminacion = false;
-                string id = Request.QueryString["id"];
 
-                if (!string.IsNullOrEmpty(id))
+                if (EsModificacion)
                 {
                     lblTitulo.Text = "Modificar Especialidad";
                     EspecialidadNegocio negocio = new EspecialidadNegocio();
 
                     try
                     {
-                        Especialidad seleccionada = negocio.buscarPorId(int.Parse(id));
+                        Especialidad seleccionada = negocio.buscarPorId(IdEspecialidadQueryString);
                         if (seleccionada != null)
                         {
                             txtDescripcion.Text = seleccionada.Descripcion;
                         }
                         else
                         {
-                            Response.Redirect("EspecialidadesLista.aspx", false);
+                            Seguridad.RedirigirSeguro(this, "~/EspecialidadesLista.aspx");
+                            return;
                         }
                     }
                     catch (Exception ex)
                     {
                         Session.Add("error", ex.ToString());
-                        Response.Redirect("Error.aspx", false);
+                        Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                        return;
                     }
                 }
                 else
@@ -63,12 +87,22 @@ namespace Clinica_Medica_Grupo_e
                 return;
             }
 
+            if (Request.QueryString["id"] != null && IdEspecialidadQueryString <= 0)
+            {
+                Seguridad.RedirigirSeguro(this, "~/EspecialidadesLista.aspx");
+                return;
+            }
+
             string descripcion = txtDescripcion.Text.Trim();
-            int id = 0;
-            if (Request.QueryString["id"] != null)
-                int.TryParse(Request.QueryString["id"], out id);
+            int id = IdEspecialidadQueryString;
 
             EspecialidadNegocio negocio = new EspecialidadNegocio();
+
+            if (id > 0 && negocio.buscarPorId(id) == null)
+            {
+                Seguridad.RedirigirSeguro(this, "~/EspecialidadesLista.aspx");
+                return;
+            }
 
             if (negocio.existe(descripcion, id))
             {
@@ -94,7 +128,7 @@ namespace Clinica_Medica_Grupo_e
                     negocio.agregar(especialidad);
                 }
 
-                Response.Redirect("EspecialidadesLista.aspx", false);
+                Seguridad.RedirigirSeguro(this, "~/EspecialidadesLista.aspx");
             }
             catch (Exception ex)
             {
@@ -107,7 +141,7 @@ namespace Clinica_Medica_Grupo_e
                 }
 
                 Session.Add("error", ex.ToString());
-                Response.Redirect("Error.aspx", false);
+                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
             }
         }
 
@@ -125,18 +159,25 @@ namespace Clinica_Medica_Grupo_e
         {
             try
             {
-                if (chkConfirmarEliminar.Checked && Request.QueryString["id"] != null)
+                if (chkConfirmarEliminar.Checked)
                 {
-                    int id = int.Parse(Request.QueryString["id"]);
+                    int id = IdEspecialidadQueryString;
                     EspecialidadNegocio negocio = new EspecialidadNegocio();
+
+                    if (id <= 0 || negocio.buscarPorId(id) == null)
+                    {
+                        Seguridad.RedirigirSeguro(this, "~/EspecialidadesLista.aspx");
+                        return;
+                    }
+
                     negocio.eliminar(id);
-                    Response.Redirect("EspecialidadesLista.aspx", false);
+                    Seguridad.RedirigirSeguro(this, "~/EspecialidadesLista.aspx");
                 }
             }
             catch (Exception ex)
             {
                 Session.Add("error", ex.ToString());
-                Response.Redirect("Error.aspx", false);
+                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
             }
         }
     }

@@ -65,6 +65,9 @@ namespace negocio
 
         public Medico buscarPorId(int id)
         {
+            if (id <= 0)
+                return null;
+
             List<Medico> lista = listarConDetalle();
             return lista.FirstOrDefault(m => m.Id == id);
         }
@@ -80,6 +83,9 @@ namespace negocio
         public List<Especialidad> listarEspecialidades(int idMedico)
         {
             List<Especialidad> lista = new List<Especialidad>();
+            if (idMedico <= 0)
+                return lista;
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -111,6 +117,8 @@ namespace negocio
 
         public void agregar(Medico nuevo, int idEspecialidad)
         {
+            validarMedico(nuevo, idEspecialidad, false);
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -137,6 +145,8 @@ namespace negocio
 
         public void modificar(Medico mod, int idEspecialidad)
         {
+            validarMedico(mod, idEspecialidad, true);
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -164,6 +174,9 @@ namespace negocio
 
         public void eliminar(int id)
         {
+            if (id <= 0)
+                throw new ArgumentException("El identificador del médico debe ser mayor a cero.", "id");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -231,6 +244,9 @@ namespace negocio
         public List<Medico> listarActivosPorEspecialidad(int idEspecialidad)
         {
             List<Medico> lista = new List<Medico>();
+            if (idEspecialidad <= 0)
+                return lista;
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -282,7 +298,34 @@ namespace negocio
         // Médico asociado al usuario logueado (null si ese usuario no tiene médico).
         public Medico buscarPorIdUsuario(int idUsuario)
         {
+            if (idUsuario <= 0)
+                return null;
+
             return listarConDetalle().Find(m => m.Usuario != null && m.Usuario.Id == idUsuario);
+        }
+
+        private void validarMedico(Medico medico, int idEspecialidad, bool requiereId)
+        {
+            if (medico == null)
+                throw new ArgumentNullException("medico", "Los datos del médico son obligatorios.");
+
+            if (requiereId && medico.Id <= 0)
+                throw new ArgumentException("El identificador del médico debe ser mayor a cero.", "medico");
+
+            if (string.IsNullOrWhiteSpace(medico.Nombre))
+                throw new ArgumentException("El nombre del médico es obligatorio.", "medico");
+
+            if (string.IsNullOrWhiteSpace(medico.Apellido))
+                throw new ArgumentException("El apellido del médico es obligatorio.", "medico");
+
+            if (string.IsNullOrWhiteSpace(medico.Matricula))
+                throw new ArgumentException("La matrícula del médico es obligatoria.", "medico");
+
+            if (medico.TurnoTrabajo == null || medico.TurnoTrabajo.Id <= 0)
+                throw new ArgumentException("Debe indicar un turno de trabajo válido para el médico.", "medico");
+
+            if (idEspecialidad < 0)
+                throw new ArgumentException("El identificador de la especialidad no puede ser negativo.", "idEspecialidad");
         }
 
 

@@ -9,19 +9,16 @@ namespace Clinica_Medica_Grupo_e
     {
         public bool ConfirmaEliminacion
         {
-            get { return Session["FormularioPaciente_ConfirmaEliminacion"] != null && (bool)Session["FormularioPaciente_ConfirmaEliminacion"]; }
-            set { Session["FormularioPaciente_ConfirmaEliminacion"] = value; }
+            get { return ViewState["FormularioPaciente_ConfirmaEliminacion"] != null && (bool)ViewState["FormularioPaciente_ConfirmaEliminacion"]; }
+            set { ViewState["FormularioPaciente_ConfirmaEliminacion"] = value; }
         }
 
-        // Id del paciente que se está modificando. 0 = alta.
-        // Lo guarda Pacientes.aspx al hacer clic en "Editar" y lo borra al hacer clic en "Nuevo Paciente".
-        // No se borra en el primer !IsPostBack: si se borrara, apretar F5 convertiría una modificación en un alta.
         private int IdPaciente
         {
-            get { return Session["FormularioPaciente_Id"] == null ? 0 : (int)Session["FormularioPaciente_Id"]; }
+            get { return ViewState["FormularioPaciente_Id"] == null ? 0 : (int)ViewState["FormularioPaciente_Id"]; }
+            set { ViewState["FormularioPaciente_Id"] = value; }
         }
 
-        // Público porque el .aspx lo usa para mostrar el botón Eliminar.
         public bool EsModificacion
         {
             get { return IdPaciente > 0; }
@@ -29,10 +26,17 @@ namespace Clinica_Medica_Grupo_e
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Seguridad.RequiereAdminORecep(this))
+                return;
+
             lblErrorValidacion.Visible = false;
 
             if (!IsPostBack)
             {
+                object idSesion = Session["FormularioPaciente_Id"];
+                Session.Remove("FormularioPaciente_Id");
+
+                IdPaciente = (idSesion is int && (int)idSesion > 0) ? (int)idSesion : 0;
                 ConfirmaEliminacion = false;
 
                 if (EsModificacion)
@@ -55,15 +59,16 @@ namespace Clinica_Medica_Grupo_e
                         }
                         else
                         {
-                            // El paciente ya no existe: se vuelve al listado.
-                            Session.Remove("FormularioPaciente_Id");
-                            Response.Redirect("Pacientes.aspx", false);
+                            IdPaciente = 0;
+                            Seguridad.RedirigirSeguro(this, "~/Pacientes.aspx");
+                            return;
                         }
                     }
                     catch (Exception ex)
                     {
                         Session.Add("error", ex.ToString());
-                        Response.Redirect("Error.aspx", false);
+                        Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                        return;
                     }
                 }
                 else
@@ -137,9 +142,8 @@ namespace Clinica_Medica_Grupo_e
                     NotificarPaciente(paciente, MotivoNotificacionPaciente.Alta);
                 }
 
-                // Terminó la edición: la próxima entrada al formulario no arrastra este Id.
                 Session.Remove("FormularioPaciente_Id");
-                Response.Redirect("Pacientes.aspx", false);
+                Seguridad.RedirigirSeguro(this, "~/Pacientes.aspx");
             }
             catch (Exception ex)
             {
@@ -150,7 +154,7 @@ namespace Clinica_Medica_Grupo_e
                 }
 
                 Session.Add("error", ex.ToString());
-                Response.Redirect("Error.aspx", false);
+                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
             }
         }
 
@@ -178,26 +182,22 @@ namespace Clinica_Medica_Grupo_e
                 {
                     PacienteNegocio negocio = new PacienteNegocio();
 
-                    // Se leen los datos antes de eliminar, para poder armar el correo de baja.
                     Paciente eliminado = negocio.buscarPorId(IdPaciente);
                     negocio.eliminar(IdPaciente);
                     if (eliminado != null)
                         NotificarPaciente(eliminado, MotivoNotificacionPaciente.Baja);
 
                     Session.Remove("FormularioPaciente_Id");
-                    Response.Redirect("Pacientes.aspx", false);
+                    Seguridad.RedirigirSeguro(this, "~/Pacientes.aspx");
                 }
             }
             catch (Exception ex)
             {
                 Session.Add("error", ex.ToString());
-                Response.Redirect("Error.aspx", false);
+                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
             }
         }
 
-        // Correo al paciente con la plantilla Plantillas/AltaPaciente.html.
-        // motivo: "Alta", "Modificacion" o "Baja".
-        // Correo al paciente con la plantilla Plantillas/AltaPaciente.html.
         private void NotificarPaciente(Paciente paciente, MotivoNotificacionPaciente motivo)
         {
             try
@@ -207,8 +207,6 @@ namespace Clinica_Medica_Grupo_e
             }
             catch (Exception ex)
             {
-                // El alta, la modificación o la baja ya quedaron guardadas:
-                // se registra el error en el log sin deshacer la operación.
                 EmailLogger.Error("FormularioPaciente", "No se pudo notificar al paciente (" + motivo + ").", ex);
             }
         }

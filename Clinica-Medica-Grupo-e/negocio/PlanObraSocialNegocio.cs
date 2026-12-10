@@ -11,6 +11,9 @@ namespace negocio
         public List<PlanObraSocial> ListarSP(string texto, int? idObraSocial, bool? activo)
         {
             List<PlanObraSocial> lista = new List<PlanObraSocial>();
+            if (idObraSocial.HasValue && idObraSocial.Value <= 0)
+                return lista;
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -51,6 +54,9 @@ namespace negocio
 
         public PlanObraSocial BuscarPorIDSP(int id)
         {
+            if (id <= 0)
+                return null;
+
             PlanObraSocial plan = null;
             AccesoDatos datos = new AccesoDatos();
 
@@ -85,6 +91,15 @@ namespace negocio
 
         public void RegistrarSP(PlanObraSocial nuevo)
         {
+            if (nuevo == null)
+                throw new ArgumentNullException("nuevo", "Los datos del plan son obligatorios.");
+
+            if (nuevo.IdObraSocial <= 0)
+                throw new ArgumentException("Debe indicar una obra social válida para el plan.", "nuevo");
+
+            if (string.IsNullOrWhiteSpace(nuevo.NombrePlan))
+                throw new ArgumentException("El nombre del plan es obligatorio.", "nuevo");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -104,6 +119,18 @@ namespace negocio
 
         public void ModificarSP(PlanObraSocial modificado)
         {
+            if (modificado == null)
+                throw new ArgumentNullException("modificado", "Los datos del plan son obligatorios.");
+
+            if (modificado.IdPlan <= 0)
+                throw new ArgumentException("El identificador del plan debe ser mayor a cero.", "modificado");
+
+            if (modificado.IdObraSocial <= 0)
+                throw new ArgumentException("Debe indicar una obra social válida para el plan.", "modificado");
+
+            if (string.IsNullOrWhiteSpace(modificado.NombrePlan))
+                throw new ArgumentException("El nombre del plan es obligatorio.", "modificado");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -124,6 +151,9 @@ namespace negocio
 
         public void ModificarEstadoSP(int id)
         {
+            if (id <= 0)
+                throw new ArgumentException("El identificador del plan debe ser mayor a cero.", "id");
+
             AccesoDatos datos = new AccesoDatos();
 
             try

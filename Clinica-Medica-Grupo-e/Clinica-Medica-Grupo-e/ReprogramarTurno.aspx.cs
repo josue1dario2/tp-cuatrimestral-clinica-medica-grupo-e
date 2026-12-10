@@ -15,80 +15,79 @@ namespace Clinica_Medica_Grupo_e
         private const int DiasMaximos = 60;
 
 
-        // ESTADO DE LA PÁGINA (se guarda en Session para que sobreviva a los PostBack).
-        // Todas las claves empiezan con "Reprog_" y se borran al entrar a la página (LimpiarEstado).
+        // ESTADO DE LA PÁGINA (se guarda en ViewState para que sobreviva a los PostBack sin dejar residuos en Session).
 
 
         private int IdTurno
         {
-            get { return Session["Reprog_IdTurno"] == null ? 0 : (int)Session["Reprog_IdTurno"]; }
-            set { Session["Reprog_IdTurno"] = value; }
+            get { return ViewState["Reprog_IdTurno"] == null ? 0 : (int)ViewState["Reprog_IdTurno"]; }
+            set { ViewState["Reprog_IdTurno"] = value; }
         }
 
         // Datos del turno tal como está hoy en la base (no cambian mientras se usa la página).
         private int IdMedicoActual
         {
-            get { return Session["Reprog_IdMedicoActual"] == null ? 0 : (int)Session["Reprog_IdMedicoActual"]; }
-            set { Session["Reprog_IdMedicoActual"] = value; }
+            get { return ViewState["Reprog_IdMedicoActual"] == null ? 0 : (int)ViewState["Reprog_IdMedicoActual"]; }
+            set { ViewState["Reprog_IdMedicoActual"] = value; }
         }
 
         private DateTime FechaActual
         {
-            get { return Session["Reprog_FechaActual"] == null ? DateTime.Today : (DateTime)Session["Reprog_FechaActual"]; }
-            set { Session["Reprog_FechaActual"] = value; }
+            get { return ViewState["Reprog_FechaActual"] == null ? DateTime.Today : (DateTime)ViewState["Reprog_FechaActual"]; }
+            set { ViewState["Reprog_FechaActual"] = value; }
         }
 
         // true si el turno está Nuevo o Reprogramado (ocupa un horario que se va a liberar).
         // false si está Cancelado o No asistió: se reusa con una fecha nueva.
         private bool TurnoVigente
         {
-            get { return Session["Reprog_TurnoVigente"] != null && (bool)Session["Reprog_TurnoVigente"]; }
-            set { Session["Reprog_TurnoVigente"] = value; }
+            get { return ViewState["Reprog_TurnoVigente"] != null && (bool)ViewState["Reprog_TurnoVigente"]; }
+            set { ViewState["Reprog_TurnoVigente"] = value; }
         }
 
         private int IdEspecialidad
         {
-            get { return Session["Reprog_IdEspecialidad"] == null ? 0 : (int)Session["Reprog_IdEspecialidad"]; }
-            set { Session["Reprog_IdEspecialidad"] = value; }
+            get { return ViewState["Reprog_IdEspecialidad"] == null ? 0 : (int)ViewState["Reprog_IdEspecialidad"]; }
+            set { ViewState["Reprog_IdEspecialidad"] = value; }
         }
 
         private int HoraActual
         {
-            get { return Session["Reprog_HoraActual"] == null ? 0 : (int)Session["Reprog_HoraActual"]; }
-            set { Session["Reprog_HoraActual"] = value; }
+            get { return ViewState["Reprog_HoraActual"] == null ? 0 : (int)ViewState["Reprog_HoraActual"]; }
+            set { ViewState["Reprog_HoraActual"] = value; }
         }
 
         // Turno de trabajo del médico elegido en ddlMedico.
         private int HoraEntrada
         {
-            get { return Session["Reprog_HoraEntrada"] == null ? 0 : (int)Session["Reprog_HoraEntrada"]; }
-            set { Session["Reprog_HoraEntrada"] = value; }
+            get { return ViewState["Reprog_HoraEntrada"] == null ? 0 : (int)ViewState["Reprog_HoraEntrada"]; }
+            set { ViewState["Reprog_HoraEntrada"] = value; }
         }
 
         private int HoraSalida
         {
-            get { return Session["Reprog_HoraSalida"] == null ? 0 : (int)Session["Reprog_HoraSalida"]; }
-            set { Session["Reprog_HoraSalida"] = value; }
+            get { return ViewState["Reprog_HoraSalida"] == null ? 0 : (int)ViewState["Reprog_HoraSalida"]; }
+            set { ViewState["Reprog_HoraSalida"] = value; }
         }
 
         // Primer día del mes que muestra el calendario.
         private DateTime MesVisible
         {
-            get { return Session["Reprog_MesVisible"] == null ? PrimerDiaDelMes(DateTime.Today) : (DateTime)Session["Reprog_MesVisible"]; }
-            set { Session["Reprog_MesVisible"] = value; }
+            get { return ViewState["Reprog_MesVisible"] == null ? PrimerDiaDelMes(DateTime.Today) : (DateTime)ViewState["Reprog_MesVisible"]; }
+            set { ViewState["Reprog_MesVisible"] = value; }
         }
 
         // Lo que eligió la recepcionista (null = todavía nada).
         private DateTime? FechaElegida
         {
-            get { return Session["Reprog_FechaElegida"] as DateTime?; }
-            set { Session["Reprog_FechaElegida"] = value; }
+            get { return ViewState["Reprog_FechaElegida"] as DateTime?; }
+            set { ViewState["Reprog_FechaElegida"] = value; }
         }
 
         private int? HoraElegida
         {
-            get { return Session["Reprog_HoraElegida"] as int?; }
-            set { Session["Reprog_HoraElegida"] = value; }
+            get { return ViewState["Reprog_HoraElegida"] as int?; }
+            set { ViewState["Reprog_HoraElegida"] = value; }
         }
 
         private int IdMedicoElegido
@@ -103,16 +102,45 @@ namespace Clinica_Medica_Grupo_e
 
         // CARGA INICIAL
 
+        protected bool EsUsuarioMedico
+        {
+            get
+            {
+                Usuario usuario = Session["Usuario"] as Usuario;
+                return usuario != null && usuario.TipoUsuario == TipoUsuario.Medico;
+            }
+        }
+
+        protected void Page_PreInit(object sender, EventArgs e)
+        {
+            if (EsUsuarioMedico)
+                MasterPageFile = "~/Medico.Master";
+        }
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Seguridad.RequiereSesion(this))
+                return;
+
+            Usuario usuario = Session["Usuario"] as Usuario;
+            if (usuario.TipoUsuario != TipoUsuario.Admin &&
+                usuario.TipoUsuario != TipoUsuario.Recepcionista &&
+                usuario.TipoUsuario != TipoUsuario.Medico)
+            {
+                Seguridad.RedirigirSeguro(this, "~/Login.aspx");
+                return;
+            }
+
+            ConfigurarNavegacionPorRol();
+
             if (!IsPostBack)
             {
-                // La Session no se borra sola: se descarta lo que haya quedado de una visita anterior.
                 LimpiarEstado();
 
                 object valorTurno = Session["idReprogTurno"];
-                if (!(valorTurno is int))
+                Session.Remove("idReprogTurno");
+
+                if (!(valorTurno is int) || (int)valorTurno <= 0)
                 {
                     MostrarNoDisponible("No se indicó qué turno reprogramar. Volvé al listado y elegí uno.");
                     return;
@@ -129,6 +157,35 @@ namespace Clinica_Medica_Grupo_e
             }
         }
 
+        private Medico ObtenerMedicoLogueado()
+        {
+            Usuario usuario = Session["Usuario"] as Usuario;
+            if (usuario == null || usuario.TipoUsuario != TipoUsuario.Medico)
+                return null;
+
+            return new MedicoNegocio().buscarPorIdUsuario(usuario.Id);
+        }
+
+        private void ConfigurarNavegacionPorRol()
+        {
+            if (!EsUsuarioMedico)
+                return;
+
+            lnkBreadcrumbTurnos.NavigateUrl = "~/InicioMedico.aspx";
+            lnkBreadcrumbGestion.NavigateUrl = "~/MisTurnos.aspx";
+            lnkBreadcrumbGestion.Text = "Mis turnos";
+            lnkVolver.NavigateUrl = "~/InicioMedico.aspx";
+            lnkCancelar.NavigateUrl = "~/InicioMedico.aspx";
+
+            MedicoMaster master = Master as MedicoMaster;
+            if (master != null)
+            {
+                Medico medicoLogueado = ObtenerMedicoLogueado();
+                if (medicoLogueado != null)
+                    master.MostrarMedico(medicoLogueado.NombreCompleto, medicoLogueado.EspecialidadesTexto);
+            }
+        }
+
         private void CargarDatosTurno(int idTurno)
         {
             Turno turno = new TurnoNegocio().buscarPorId(idTurno);
@@ -136,6 +193,22 @@ namespace Clinica_Medica_Grupo_e
             {
                 MostrarNoDisponible("El turno seleccionado ya no existe.");
                 return;
+            }
+
+            if (EsUsuarioMedico)
+            {
+                Medico medicoLogueado = ObtenerMedicoLogueado();
+                if (medicoLogueado == null)
+                {
+                    MostrarNoDisponible("Su usuario no tiene un médico asociado.");
+                    return;
+                }
+
+                if (turno.Medico == null || turno.Medico.Id != medicoLogueado.Id)
+                {
+                    MostrarNoDisponible("El turno seleccionado no pertenece a su agenda.");
+                    return;
+                }
             }
 
             // Se puede reprogramar en cualquier estado menos Cerrado (ya atendido), igual que storedReprogramarTurno
@@ -574,6 +647,16 @@ namespace Clinica_Medica_Grupo_e
                 return;
             }
 
+            if (EsUsuarioMedico)
+            {
+                Medico medicoLogueado = ObtenerMedicoLogueado();
+                if (medicoLogueado == null || IdMedicoActual != medicoLogueado.Id)
+                {
+                    MostrarNoDisponible("El turno seleccionado no pertenece a su agenda.");
+                    return;
+                }
+            }
+
             // 2) Reprogramar
             int resultado;
             try
@@ -605,12 +688,15 @@ namespace Clinica_Medica_Grupo_e
                         }
                     }
 
-                    Session["MensajeTurnos"] = "Se reprogramó el turno #" + lblNumeroTurno.Text + " para el "
-                        + TextoFechaHora(FechaElegida.Value, HoraElegida.Value) + "." + avisoCorreo;
+                    if (!EsUsuarioMedico)
+                    {
+                        Session["MensajeTurnos"] = "Se reprogramó el turno #" + lblNumeroTurno.Text + " para el "
+                            + TextoFechaHora(FechaElegida.Value, HoraElegida.Value) + "." + avisoCorreo;
+                    }
 
                     Session.Remove("idReprogTurno");
                     LimpiarEstado();
-                    Response.Redirect("~/Turnos.aspx");
+                    Seguridad.RedirigirSeguro(this, EsUsuarioMedico ? "~/InicioMedico.aspx" : "~/Turnos.aspx");
                     break;
                 case -1:
                     MostrarError("Ese horario se acaba de ocupar. Elegí otro.");
@@ -658,13 +744,16 @@ namespace Clinica_Medica_Grupo_e
         // AYUDANTES
 
 
-        // Borra de la Session todo lo que guarda esta página.
+        // Borra del ViewState (y cualquier residuo heredado de Session) todo lo que guarda esta página.
         private void LimpiarEstado()
         {
             string[] claves = { "IdTurno", "IdMedicoActual", "FechaActual", "HoraActual", "IdEspecialidad", "TurnoVigente",
                                 "HoraEntrada", "HoraSalida", "MesVisible", "FechaElegida", "HoraElegida" };
             foreach (string clave in claves)
+            {
+                ViewState.Remove("Reprog_" + clave);
                 Session.Remove("Reprog_" + clave);
+            }
         }
 
         private static string TextoEstado(EstadoTurno estado)

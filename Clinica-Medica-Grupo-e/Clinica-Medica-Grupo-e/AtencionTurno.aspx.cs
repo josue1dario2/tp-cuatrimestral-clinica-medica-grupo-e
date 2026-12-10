@@ -17,26 +17,28 @@ namespace Clinica_Medica_Grupo_e
         private const int LargoMaximoEvolucion = 2000;
         private const int LargoMaximoPrescripcion = 1000;
 
-        // ESTADO DE LA PÁGINA (se guarda en Session para que sobreviva a los PostBack).
-        // Las claves empiezan con "AtencionTurno_" y se borran al entrar a la página (LimpiarEstado).
-        // El turno a atender lo indican InicioMedico y MisTurnos con Session["idAtencionTurno"]
-        // (misma convención que Session["idReprogTurno"] para ReprogramarTurno).
+        // ESTADO DE LA PÁGINA (se guarda en ViewState para que sobreviva a los PostBack sin ensuciar Session).
+        // El turno a atender lo indican InicioMedico y MisTurnos con Session["idAtencionTurno"],
+        // que se consume y elimina en el primer !IsPostBack.
 
         private int IdTurno
         {
-            get { return Session["AtencionTurno_IdTurno"] == null ? 0 : (int)Session["AtencionTurno_IdTurno"]; }
-            set { Session["AtencionTurno_IdTurno"] = value; }
+            get { return ViewState["AtencionTurno_IdTurno"] == null ? 0 : (int)ViewState["AtencionTurno_IdTurno"]; }
+            set { ViewState["AtencionTurno_IdTurno"] = value; }
         }
 
         // Médico logueado: el turno tiene que ser suyo.
         private int IdMedico
         {
-            get { return Session["AtencionTurno_IdMedico"] == null ? 0 : (int)Session["AtencionTurno_IdMedico"]; }
-            set { Session["AtencionTurno_IdMedico"] = value; }
+            get { return ViewState["AtencionTurno_IdMedico"] == null ? 0 : (int)ViewState["AtencionTurno_IdMedico"]; }
+            set { ViewState["AtencionTurno_IdMedico"] = value; }
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Seguridad.RequiereMedico(this))
+                return;
+
             // Los mensajes son de una sola respuesta: se ocultan en cada carga.
             pnlMensajeExito.Visible = false;
             pnlMensajeAviso.Visible = false;
@@ -49,8 +51,8 @@ namespace Clinica_Medica_Grupo_e
                 // La Session no se borra sola: se descarta lo que haya quedado de una visita anterior.
                 LimpiarEstado();
 
-                object valorTurno = Session["idAtencionTurno"];
-                if (!(valorTurno is int))
+                int idTurnoEntrada;
+                if (!TryObtenerIdTurnoEntrada(out idTurnoEntrada))
                 {
                     MostrarError("No se indicó qué turno atender. Vuelva a Mis turnos y elija uno.");
                     return;
@@ -74,14 +76,34 @@ namespace Clinica_Medica_Grupo_e
                     return;
                 }
 
-                IdTurno = (int)valorTurno;
+                IdTurno = idTurnoEntrada;
                 IdMedico = idMedico;
                 CargarPagina();
             }
         }
 
+        private bool TryObtenerIdTurnoEntrada(out int idTurno)
+        {
+            object valorTurno = Session["idAtencionTurno"];
+            Session.Remove("idAtencionTurno");
+
+            if (valorTurno is int && (int)valorTurno > 0)
+            {
+                idTurno = (int)valorTurno;
+                return true;
+            }
+
+            if (int.TryParse(Request.QueryString["id"], out idTurno) && idTurno > 0)
+                return true;
+
+            idTurno = 0;
+            return false;
+        }
+
         private void LimpiarEstado()
         {
+            ViewState.Remove("AtencionTurno_IdTurno");
+            ViewState.Remove("AtencionTurno_IdMedico");
             Session.Remove("AtencionTurno_IdTurno");
             Session.Remove("AtencionTurno_IdMedico");
         }

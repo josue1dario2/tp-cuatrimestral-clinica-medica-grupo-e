@@ -63,6 +63,9 @@ namespace negocio
 
         public Paciente buscarPorId(int id)
         {
+            if (id <= 0)
+                return null;
+
             List<Paciente> lista = listar();
             Paciente encontrado = lista.FirstOrDefault(p => p.Id == id);
             if (encontrado != null)
@@ -95,6 +98,8 @@ namespace negocio
 
         public void agregar(Paciente nuevo)
         {
+            validarPaciente(nuevo, false);
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -145,6 +150,8 @@ namespace negocio
 
         public void modificar(Paciente mod)
         {
+            validarPaciente(mod, true);
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -204,6 +211,9 @@ namespace negocio
 
         public void eliminar(int id)
         {
+            if (id <= 0)
+                throw new ArgumentException("El identificador del paciente debe ser mayor a cero.", "id");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -231,6 +241,30 @@ namespace negocio
             {
                 datos.cerrarConexion();
             }
+        }
+
+        private void validarPaciente(Paciente paciente, bool requiereId)
+        {
+            if (paciente == null)
+                throw new ArgumentNullException("paciente", "Los datos del paciente son obligatorios.");
+
+            if (requiereId && paciente.Id <= 0)
+                throw new ArgumentException("El identificador del paciente debe ser mayor a cero.", "paciente");
+
+            if (string.IsNullOrWhiteSpace(paciente.Nombre))
+                throw new ArgumentException("El nombre del paciente es obligatorio.", "paciente");
+
+            if (string.IsNullOrWhiteSpace(paciente.Apellido))
+                throw new ArgumentException("El apellido del paciente es obligatorio.", "paciente");
+
+            if (string.IsNullOrWhiteSpace(paciente.Dni))
+                throw new ArgumentException("El DNI del paciente es obligatorio.", "paciente");
+
+            if (paciente.FechaNacimiento == DateTime.MinValue || paciente.FechaNacimiento.Date > DateTime.Today)
+                throw new ArgumentException("La fecha de nacimiento del paciente no es válida.", "paciente");
+
+            if (string.IsNullOrWhiteSpace(paciente.Email))
+                throw new ArgumentException("El correo electrónico del paciente es obligatorio.", "paciente");
         }
 
         private Paciente mapearPaciente(SqlDataReader lector)

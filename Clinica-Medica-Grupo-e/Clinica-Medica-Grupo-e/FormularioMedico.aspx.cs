@@ -12,28 +12,50 @@ namespace Clinica_Medica_Grupo_e
     {
         public bool ConfirmaEliminacion
         {
-            get { return Session["FormularioMedico_ConfirmaEliminacion"] != null && (bool)Session["FormularioMedico_ConfirmaEliminacion"]; }
-            set { Session["FormularioMedico_ConfirmaEliminacion"] = value; }
+            get { return ViewState["FormularioMedico_ConfirmaEliminacion"] != null && (bool)ViewState["FormularioMedico_ConfirmaEliminacion"]; }
+            set { ViewState["FormularioMedico_ConfirmaEliminacion"] = value; }
+        }
+
+        private int IdMedicoQueryString
+        {
+            get
+            {
+                int id;
+                return int.TryParse(Request.QueryString["id"], out id) && id > 0 ? id : 0;
+            }
+        }
+
+        public bool EsModificacion
+        {
+            get { return IdMedicoQueryString > 0; }
         }
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Seguridad.RequiereAdminORecep(this))
+                return;
+
             lblErrorValidacion.Visible = false;
+
+            if (Request.QueryString["id"] != null && IdMedicoQueryString <= 0)
+            {
+                Seguridad.RedirigirSeguro(this, "~/Medicos.aspx");
+                return;
+            }
 
             if (!IsPostBack)
             {
                 ConfirmaEliminacion = false;
                 cargarDesplegables();
 
-                string id = Request.QueryString["id"];
-                if (!string.IsNullOrEmpty(id))
+                if (EsModificacion)
                 {
                     lblTitulo.Text = "Modificar Médico";
                     MedicoNegocio negocio = new MedicoNegocio();
 
                     try
                     {
-                        Medico seleccionado = negocio.buscarPorId(int.Parse(id));
+                        Medico seleccionado = negocio.buscarPorId(IdMedicoQueryString);
                         if (seleccionado != null)
                         {
                             txtNombre.Text = seleccionado.Nombre;
@@ -54,13 +76,15 @@ namespace Clinica_Medica_Grupo_e
                         }
                         else
                         {
-                            Response.Redirect("Medicos.aspx", false);
+                            Seguridad.RedirigirSeguro(this, "~/Medicos.aspx");
+                            return;
                         }
                     }
                     catch (Exception ex)
                     {
                         Session.Add("error", ex.ToString());
-                        Response.Redirect("Error.aspx", false);
+                        Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                        return;
                     }
                 }
                 else
@@ -149,7 +173,14 @@ namespace Clinica_Medica_Grupo_e
 
                 if (Request.QueryString["id"] != null)
                 {
-                    medico.Id = int.Parse(Request.QueryString["id"]);
+                    int id = IdMedicoQueryString;
+                    if (id <= 0 || negocio.buscarPorId(id) == null)
+                    {
+                        Seguridad.RedirigirSeguro(this, "~/Medicos.aspx");
+                        return;
+                    }
+
+                    medico.Id = id;
                     negocio.modificar(medico, idEspecialidad);
                 }
                 else
@@ -157,7 +188,7 @@ namespace Clinica_Medica_Grupo_e
                     negocio.agregar(medico, idEspecialidad);
                 }
 
-                Response.Redirect("Medicos.aspx", false);
+                Seguridad.RedirigirSeguro(this, "~/Medicos.aspx");
             }
             catch (Exception ex)
             {
@@ -168,7 +199,7 @@ namespace Clinica_Medica_Grupo_e
                 }
 
                 Session.Add("error", ex.ToString());
-                Response.Redirect("Error.aspx", false);
+                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
             }
         }
 
@@ -192,17 +223,25 @@ namespace Clinica_Medica_Grupo_e
         {
             try
             {
-                if (chkConfirmarEliminar.Checked && Request.QueryString["id"] != null)
+                if (chkConfirmarEliminar.Checked)
                 {
+                    int id = IdMedicoQueryString;
                     MedicoNegocio negocio = new MedicoNegocio();
-                    negocio.eliminar(int.Parse(Request.QueryString["id"]));
-                    Response.Redirect("Medicos.aspx", false);
+
+                    if (id <= 0 || negocio.buscarPorId(id) == null)
+                    {
+                        Seguridad.RedirigirSeguro(this, "~/Medicos.aspx");
+                        return;
+                    }
+
+                    negocio.eliminar(id);
+                    Seguridad.RedirigirSeguro(this, "~/Medicos.aspx");
                 }
             }
             catch (Exception ex)
             {
                 Session.Add("error", ex.ToString());
-                Response.Redirect("Error.aspx", false);
+                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
             }
         }
     }

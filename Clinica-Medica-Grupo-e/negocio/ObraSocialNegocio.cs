@@ -44,6 +44,9 @@ namespace negocio
 
         public ObraSocial buscarPorId(int idObraSocial)
         {
+            if (idObraSocial <= 0)
+                return null;
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -77,6 +80,9 @@ namespace negocio
         public List<PlanObraSocial> listarPlanesPorObraSocial(int idObraSocial)
         {
             List<PlanObraSocial> lista = new List<PlanObraSocial>();
+            if (idObraSocial <= 0)
+                return lista;
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -110,6 +116,9 @@ namespace negocio
 
         public PlanObraSocial buscarPlanPorId(int idPlan)
         {
+            if (idPlan <= 0)
+                return null;
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -182,6 +191,9 @@ namespace negocio
 
         public ObraSocial BuscarPorIDSP(int id)
         {
+            if (id <= 0)
+                return null;
+
             ObraSocial obra = null;
             AccesoDatos datos = new AccesoDatos();
 
@@ -227,6 +239,11 @@ namespace negocio
 
         public void RegistrarSP(ObraSocial nueva)
         {
+            if (nueva == null)
+                throw new ArgumentNullException("nueva", "Los datos de la obra social son obligatorios.");
+
+            if (string.IsNullOrWhiteSpace(nueva.Nombre))
+                throw new ArgumentException("El nombre de la obra social es obligatorio.", "nueva");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -261,6 +278,15 @@ namespace negocio
 
         public void ModificarSP(ObraSocial modificada)
         {
+            if (modificada == null)
+                throw new ArgumentNullException("modificada", "Los datos de la obra social son obligatorios.");
+
+            if (modificada.IdObraSocial <= 0)
+                throw new ArgumentException("El identificador de la obra social debe ser mayor a cero.", "modificada");
+
+            if (string.IsNullOrWhiteSpace(modificada.Nombre))
+                throw new ArgumentException("El nombre de la obra social es obligatorio.", "modificada");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -282,6 +308,9 @@ namespace negocio
 
         public void ModificarEstadoSP(int id)
         {
+            if (id <= 0)
+                throw new ArgumentException("El identificador de la obra social debe ser mayor a cero.", "id");
+
             AccesoDatos datos = new AccesoDatos();
 
             try

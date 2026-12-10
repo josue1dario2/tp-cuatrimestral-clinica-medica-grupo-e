@@ -34,6 +34,9 @@ namespace negocio
         /// ordenados por fecha y hora.
         public List<Turno> listarPorMedico(int idMedico, DateTime desde, DateTime hasta)
         {
+            if (idMedico <= 0)
+                return new List<Turno>();
+
             FiltroTurnos filtro = new FiltroTurnos();
             filtro.IdMedico = idMedico;
             filtro.Desde = desde;
@@ -44,6 +47,9 @@ namespace negocio
         /// Búsqueda avanzada: aplica solo los filtros que vienen cargados.
         public List<Turno> buscar(FiltroTurnos filtro)
         {
+            if (filtro == null)
+                filtro = new FiltroTurnos();
+
             List<Turno> lista = new List<Turno>();
             AccesoDatos datos = new AccesoDatos();
 
@@ -111,6 +117,9 @@ namespace negocio
         /// Busca un turno por Id. Devuelve null si no existe.
         public Turno buscarPorId(int id)
         {
+            if (id <= 0)
+                return null;
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -134,6 +143,24 @@ namespace negocio
         /// Registra un nuevo turno y devuelve el Id asignado.
         public int agregar(Turno nuevo)
         {
+            if (nuevo == null)
+                throw new ArgumentNullException("nuevo", "Los datos del turno son obligatorios.");
+
+            if (nuevo.Paciente == null || nuevo.Paciente.Id <= 0)
+                throw new ArgumentException("Debe indicar un paciente válido.", "nuevo");
+
+            if (nuevo.Medico == null || nuevo.Medico.Id <= 0)
+                throw new ArgumentException("Debe indicar un médico válido.", "nuevo");
+
+            if (nuevo.Especialidad == null || nuevo.Especialidad.Id <= 0)
+                throw new ArgumentException("Debe indicar una especialidad válida.", "nuevo");
+
+            if (nuevo.Fecha == DateTime.MinValue)
+                throw new ArgumentException("La fecha del turno no es válida.", "nuevo");
+
+            if (nuevo.Hora < 0 || nuevo.Hora > 23)
+                throw new ArgumentException("La hora del turno no es válida.", "nuevo");
+
             AccesoDatos datos = new AccesoDatos();
             try
             {
@@ -199,6 +226,12 @@ namespace negocio
         /// Devuelve false si el turno no existe o ya no se puede cancelar.
         public bool cancelar(int id, string motivo)
         {
+            if (id <= 0)
+                return false;
+
+            if (string.IsNullOrWhiteSpace(motivo))
+                throw new ArgumentException("El motivo de cancelación es obligatorio.", "motivo");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -223,6 +256,18 @@ namespace negocio
         /// -2 médico inválido, -3 fecha u hora inválida, -4 sin cambios.
         public int reprogramar(int id, int idMedico, DateTime fecha, int hora, string motivo)
         {
+            if (id <= 0)
+                return 0;
+
+            if (idMedico <= 0)
+                return -2;
+
+            if (fecha == DateTime.MinValue || hora < 0 || hora > 23)
+                return -3;
+
+            if (string.IsNullOrWhiteSpace(motivo))
+                throw new ArgumentException("El motivo de reprogramación es obligatorio.", "motivo");
+
             AccesoDatos datos = new AccesoDatos();
 
             try
@@ -250,6 +295,9 @@ namespace negocio
         /// Verifica si el médico ya tiene un turno reservado en esa fecha y horario.
         public bool existeTurno(int idMedico, DateTime fecha, int hora)
         {
+            if (idMedico <= 0 || fecha == DateTime.MinValue || hora < 0 || hora > 23)
+                return false;
+
             AccesoDatos datos = new AccesoDatos();
             try
             {
@@ -279,6 +327,9 @@ namespace negocio
         public List<int> listarHorasOcupadas(int idMedico, DateTime fecha)
         {
             List<int> horas = new List<int>();
+            if (idMedico <= 0 || fecha == DateTime.MinValue)
+                return horas;
+
             AccesoDatos datos = new AccesoDatos();
             try
             {

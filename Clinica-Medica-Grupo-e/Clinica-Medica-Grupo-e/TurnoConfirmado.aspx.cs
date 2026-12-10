@@ -12,13 +12,19 @@ namespace Clinica_Medica_Grupo_e
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Seguridad.RequiereAdminORecep(this))
+                return;
+
             if (!IsPostBack)
             {
-                int idTurno = 0;
-                if (Request.QueryString["id"] != null && int.TryParse(Request.QueryString["id"], out idTurno))
+                int idTurno;
+                if (!int.TryParse(Request.QueryString["id"], out idTurno) || idTurno <= 0)
                 {
-                    CargarTurno(idTurno);
+                    Seguridad.RedirigirSeguro(this, "~/Turnos.aspx");
+                    return;
                 }
+
+                CargarTurno(idTurno);
             }
         }
 
@@ -29,6 +35,12 @@ namespace Clinica_Medica_Grupo_e
                 TurnoNegocio negocio = new TurnoNegocio();
                 Turno turno = negocio.buscarPorId(idTurno);
 
+                if (turno == null)
+                {
+                    Seguridad.RedirigirSeguro(this, "~/Turnos.aspx");
+                    return;
+                }
+
                 if (turno != null)
                 {
                     hfIdTurno.Value = turno.Id.ToString();
@@ -36,7 +48,6 @@ namespace Clinica_Medica_Grupo_e
                     lblCodigoTurno.Text = "#" + turno.NumeroTurno.ToString();
                     lblEstado.Text = turno.Estado.ToString().ToUpper();
 
-                    // Paciente
                     if (turno.Paciente != null)
                     {
                         lblPacienteNombre.Text = turno.Paciente.Apellido + ", " + turno.Paciente.Nombre;
@@ -68,7 +79,6 @@ namespace Clinica_Medica_Grupo_e
                         }
                     }
 
-                    // Cobertura y Plan
                     if (turno.ObraSocial != null && !string.IsNullOrEmpty(turno.ObraSocial.Nombre))
                     {
                         string cob = turno.ObraSocial.Nombre;
@@ -83,7 +93,6 @@ namespace Clinica_Medica_Grupo_e
 
                     lblNroAfiliado.Text = !string.IsNullOrEmpty(turno.NumeroAfiliado) ? turno.NumeroAfiliado : "No aplica / Particular";
 
-                    // Médico y Especialidad
                     if (turno.Medico != null)
                     {
                         lblMedicoNombre.Text = "Dr. " + turno.Medico.Apellido + ", " + turno.Medico.Nombre;
@@ -103,9 +112,10 @@ namespace Clinica_Medica_Grupo_e
                     lblMotivo.Text = !string.IsNullOrWhiteSpace(turno.Observaciones) ? turno.Observaciones : "Consulta médica general.";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                // En caso de error, se dejan los valores por defecto del HTML
+                Session["error"] = ex.ToString();
+                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
             }
         }
 

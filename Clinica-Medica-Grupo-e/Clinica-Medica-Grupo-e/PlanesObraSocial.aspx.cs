@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -116,6 +116,9 @@ namespace Clinica_Medica_Grupo_e
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Seguridad.RequiereAdmin(this))
+                return;
+
             if (!IsPostBack)
             {
                 if (IdObraSocial <= 0)
@@ -247,17 +250,21 @@ namespace Clinica_Medica_Grupo_e
 
         protected void chkEstadoPlan_CheckedChanged(object sender, EventArgs e)
         {
-            CheckBox chk = (CheckBox)sender;
+            try
+            {
+                CheckBox chk = (CheckBox)sender;
+                GridViewRow fila = (GridViewRow)chk.NamingContainer;
+                int id = (int)dgvPlanes.DataKeys[fila.RowIndex].Value;
 
-            GridViewRow fila = (GridViewRow)chk.NamingContainer;
+                PlanObraSocialNegocio negocio = new PlanObraSocialNegocio();
+                negocio.ModificarEstadoSP(id);
 
-            int id = (int)dgvPlanes.DataKeys[fila.RowIndex].Value;
-
-            PlanObraSocialNegocio negocio = new PlanObraSocialNegocio();
-
-            negocio.ModificarEstadoSP(id);
-
-            AplicarFiltrosdgv();
+                AplicarFiltrosdgv();
+            }
+            catch (Exception ex)
+            {
+                MostrarMensaje(ex.Message, false);
+            }
         }
     }
 }

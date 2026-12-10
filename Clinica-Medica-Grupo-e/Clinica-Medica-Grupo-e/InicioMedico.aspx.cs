@@ -39,9 +39,11 @@ namespace Clinica_Medica_Grupo_e
 
             if (!IsPostBack)
             {
-                // La Session no se borra sola: cada visita arranca con el filtro "Todos".
+                // La Session no se borra sola: cada visita arranca con el filtro "Todos" y sin IDs transitorios pendientes.
                 Session.Remove("InicioMedico_Filtro");
                 Session.Remove("InicioMedico_IdProximo");
+                Session.Remove("idAtencionTurno");
+                Session.Remove("idReprogTurno");
                 CargarPagina();
             }
         }
@@ -377,21 +379,23 @@ namespace Clinica_Medica_Grupo_e
         // ----- Próximo turno -----
         protected void btnLlamarAtender_Click(object sender, EventArgs e)
         {
-            if (IdProximoTurno == 0)
+            if (IdProximoTurno <= 0)
                 return;
-            // TODO: AtencionTurno.aspx todavía no existe (diseño "atencionturno").
-            Response.Redirect("~/AtencionTurno.aspx?id=" + IdProximoTurno);
+
+            Session["idAtencionTurno"] = IdProximoTurno;
+            Seguridad.RedirigirSeguro(this, "~/AtencionTurno.aspx");
         }
 
         protected void btnAbrirHC_Click(object sender, EventArgs e) { }
         protected void btnAvisarRecepcion_Click(object sender, EventArgs e) { }
         protected void btnReprogramarTurno_Click(object sender, EventArgs e)
         {
-            if (IdProximoTurno == 0)
+            if (IdProximoTurno <= 0)
                 return;
+
             // Misma convención que Turnos.aspx: ReprogramarTurno lee el Id de Session["idReprogTurno"].
-            Session.Add("idReprogTurno", IdProximoTurno);
-            Response.Redirect("~/ReprogramarTurno.aspx");
+            Session["idReprogTurno"] = IdProximoTurno;
+            Seguridad.RedirigirSeguro(this, "~/ReprogramarTurno.aspx");
         }
         
 
@@ -430,8 +434,12 @@ namespace Clinica_Medica_Grupo_e
         {
             if (e.CommandName == "VerFicha")
             {
-                // TODO: AtencionTurno.aspx todavía no existe.
-                Response.Redirect("~/AtencionTurno.aspx?id=" + e.CommandArgument);
+                int idTurno;
+                if (!int.TryParse(Convert.ToString(e.CommandArgument), out idTurno) || idTurno <= 0)
+                    return;
+
+                Session["idAtencionTurno"] = idTurno;
+                Seguridad.RedirigirSeguro(this, "~/AtencionTurno.aspx");
             }
         }
     }

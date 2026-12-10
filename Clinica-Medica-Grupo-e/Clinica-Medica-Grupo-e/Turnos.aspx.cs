@@ -26,8 +26,9 @@ namespace Clinica_Medica_Grupo_e
         {
             if (!IsPostBack)
             {
-                // La Session no se borra sola: cada visita arranca en la página 1.
+                // La Session no se borra sola: cada visita arranca en la página 1 y sin IDs transitorios pendientes.
                 Session.Remove("Turnos_PaginaActual");
+                Session.Remove("idReprogTurno");
 
                 try
                 {
