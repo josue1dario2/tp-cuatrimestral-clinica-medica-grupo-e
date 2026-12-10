@@ -8,10 +8,7 @@ using System.Web.Script.Serialization;
 
 namespace negocio
 {
-    /// <summary>
-    /// Consulta y cachea los feriados nacionales de Argentina (vía API pública con respaldo offline)
-    /// y valida que las fechas de atención de la clínica sean días hábiles de lunes a viernes.
-    /// </summary>
+
     public static class FeriadoService
     {
         private class EntradaCache
