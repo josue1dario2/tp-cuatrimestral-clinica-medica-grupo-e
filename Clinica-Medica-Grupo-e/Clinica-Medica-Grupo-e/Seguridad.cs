@@ -51,7 +51,7 @@ namespace Clinica_Medica_Grupo_e
                 return;
 
             page.Response.Redirect(url, false);
-            HttpContext contexto = page.Context ?? HttpContext.Current;
+            HttpContext contexto = HttpContext.Current;
             if (contexto != null && contexto.ApplicationInstance != null)
                 contexto.ApplicationInstance.CompleteRequest();
         }

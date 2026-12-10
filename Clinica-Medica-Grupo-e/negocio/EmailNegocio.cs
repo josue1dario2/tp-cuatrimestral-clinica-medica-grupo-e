@@ -44,10 +44,14 @@ namespace negocio
         public string EnviarCorreoPaciente(Paciente paciente, MotivoNotificacionPaciente motivo)
         {
             string tipo = "Paciente - " + motivo;
+            string referenciaPaciente = (paciente != null && (!string.IsNullOrWhiteSpace(paciente.Nombre) || !string.IsNullOrWhiteSpace(paciente.Apellido)))
+                ? "Paciente: " + ((paciente.Nombre ?? "") + " " + (paciente.Apellido ?? "")).Trim()
+                : "Paciente";
+
             if (paciente == null || string.IsNullOrWhiteSpace(paciente.Email))
             {
                 EmailLogger.Info("EmailNegocio.Paciente", "Omitido (" + motivo + "): el paciente no tiene email cargado.");
-                EmailLogger.RegistrarEnvio("OMITIDO", tipo, "-", "-", "El paciente no tiene correo electrónico cargado.");
+                EmailLogger.RegistrarEnvio("OMITIDO", tipo, "-", "-", referenciaPaciente + " || El paciente no tiene correo electrónico cargado.");
                 return string.Empty;   
             }
 
@@ -66,8 +70,7 @@ namespace negocio
                 email.armarCorreo(paciente.Email, asunto, cuerpo);
                 email.enviarEmail();
 
-                EmailLogger.RegistrarEnvio("ENVIADO", tipo, paciente.Email, asunto,
-                    "Paciente: " + paciente.Nombre + " " + paciente.Apellido);
+                EmailLogger.RegistrarEnvio("ENVIADO", tipo, paciente.Email, asunto, referenciaPaciente);
                 return paciente.Email;
             }
             catch (Exception ex)
@@ -75,7 +78,7 @@ namespace negocio
                 EmailLogger.Error("EmailNegocio.Paciente",
                     string.Format("Error en EnviarCorreoPaciente ({0}) para {1}.", motivo, paciente.Email), ex);
                 EmailLogger.RegistrarEnvio("ERROR", tipo, paciente.Email, asunto,
-                    EmailLogger.FormatearResumenError(ex));
+                    referenciaPaciente + " || " + EmailLogger.FormatearResumenError(ex));
                 throw;
             }
         }
@@ -83,10 +86,14 @@ namespace negocio
         public string EnviarCorreoAltaUsuario(Usuario usuario, string contrasenaInicial, string urlIngreso, Medico medicoAsociado = null)
         {
             string tipo = usuario != null ? "Alta Usuario (" + usuario.TipoUsuario + ")" : "Alta Usuario";
+            string referenciaUsuario = (usuario != null && !string.IsNullOrWhiteSpace(usuario.NombreUsuario))
+                ? "Usuario: " + usuario.NombreUsuario
+                : "Usuario";
+
             if (usuario == null || string.IsNullOrWhiteSpace(usuario.Email))
             {
                 EmailLogger.Info("EmailNegocio.AltaUsuario", "Omitido: el usuario no tiene email cargado.");
-                EmailLogger.RegistrarEnvio("OMITIDO", tipo, "-", "-", "El usuario no tiene correo electrónico cargado.");
+                EmailLogger.RegistrarEnvio("OMITIDO", tipo, "-", "-", referenciaUsuario + " || El usuario no tiene correo electrónico cargado.");
                 return string.Empty;
             }
 
@@ -105,8 +112,7 @@ namespace negocio
                 email.armarCorreo(usuario.Email, asunto, cuerpo);
                 email.enviarEmail();
 
-                EmailLogger.RegistrarEnvio("ENVIADO", tipo, usuario.Email, asunto,
-                    "Usuario: " + usuario.NombreUsuario);
+                EmailLogger.RegistrarEnvio("ENVIADO", tipo, usuario.Email, asunto, referenciaUsuario);
                 return usuario.Email;
             }
             catch (Exception ex)
@@ -114,7 +120,7 @@ namespace negocio
                 EmailLogger.Error("EmailNegocio.AltaUsuario",
                     string.Format("Error en EnviarCorreoAltaUsuario para '{0}' ({1}).", usuario.NombreUsuario, usuario.Email), ex);
                 EmailLogger.RegistrarEnvio("ERROR", tipo, usuario.Email, asunto,
-                    EmailLogger.FormatearResumenError(ex));
+                    referenciaUsuario + " || " + EmailLogger.FormatearResumenError(ex));
                 throw;
             }
         }
@@ -134,6 +140,11 @@ namespace negocio
             string destino = (turno.Paciente != null && !string.IsNullOrWhiteSpace(turno.Paciente.Email))
                 ? turno.Paciente.Email
                 : dirEmail;
+            string nombrePac = (turno.Paciente != null && (!string.IsNullOrWhiteSpace(turno.Paciente.Nombre) || !string.IsNullOrWhiteSpace(turno.Paciente.Apellido)))
+                ? " · " + ((turno.Paciente.Nombre ?? "") + " " + (turno.Paciente.Apellido ?? "")).Trim()
+                : string.Empty;
+            string referenciaTurno = "Turno #" + turno.NumeroTurno + nombrePac
+                + " (" + turno.Fecha.ToString("dd/MM/yyyy") + " " + turno.HoraTexto + ")";
             string asunto = "-";
 
             try
@@ -154,8 +165,7 @@ namespace negocio
                     email.enviarEmail();
                     resultado = destino;
 
-                    EmailLogger.RegistrarEnvio("ENVIADO", tipo, destino, asunto,
-                        "Turno #" + turno.NumeroTurno + " (" + turno.Fecha.ToString("dd/MM/yyyy") + " " + turno.HoraTexto + ")");
+                    EmailLogger.RegistrarEnvio("ENVIADO", tipo, destino, asunto, referenciaTurno);
                 }
             }
             catch (Exception ex)
@@ -163,11 +173,52 @@ namespace negocio
                 EmailLogger.Error("EmailNegocio.Turno",
                     string.Format("Error en EnviarCorreo ({0}) para turno #{1}.", asuntoEmail, turno.NumeroTurno), ex);
                 EmailLogger.RegistrarEnvio("ERROR", tipo, destino, asunto,
-                    EmailLogger.FormatearResumenError(ex));
+                    referenciaTurno + " || " + EmailLogger.FormatearResumenError(ex));
                 throw;
             }
 
             return resultado;
+        }
+
+        public string EnviarCorreoRecuperacion(Usuario usuario, string urlRecuperacion, int minutosValidez = 30)
+        {
+            string tipo = "Recuperar Contraseña";
+            string referenciaUsuario = (usuario != null && !string.IsNullOrWhiteSpace(usuario.NombreUsuario))
+                ? "Usuario: " + usuario.NombreUsuario
+                : "Usuario";
+
+            if (usuario == null || string.IsNullOrWhiteSpace(usuario.Email))
+            {
+                EmailLogger.Info("EmailNegocio.Recuperacion", "Omitido: el usuario no tiene email cargado.");
+                EmailLogger.RegistrarEnvio("OMITIDO", tipo, "-", "-", referenciaUsuario + " || El usuario no tiene correo electrónico cargado.");
+                return string.Empty;
+            }
+
+            string asunto = "-";
+            try
+            {
+                EmailLogger.Info("EmailNegocio.Recuperacion",
+                    string.Format("Enviando enlace de recuperación a '{0}' ({1}).", usuario.NombreUsuario, usuario.Email));
+
+                PlantillaRecuperacionNegocio plantilla = new PlantillaRecuperacionNegocio(usuario, urlRecuperacion, minutosValidez);
+                asunto = plantilla.ObtenerAsunto();
+                string cuerpo = plantilla.ProcesarPlantilla();
+
+                EmailService email = new EmailService();
+                email.armarCorreo(usuario.Email, asunto, cuerpo);
+                email.enviarEmail();
+
+                EmailLogger.RegistrarEnvio("ENVIADO", tipo, usuario.Email, asunto, referenciaUsuario);
+                return usuario.Email;
+            }
+            catch (Exception ex)
+            {
+                EmailLogger.Error("EmailNegocio.Recuperacion",
+                    string.Format("Error en EnviarCorreoRecuperacion para '{0}' ({1}).", usuario.NombreUsuario, usuario.Email), ex);
+                EmailLogger.RegistrarEnvio("ERROR", tipo, usuario.Email, asunto,
+                    referenciaUsuario + " || " + EmailLogger.FormatearResumenError(ex));
+                throw;
+            }
         }
 
         public void EnviarCorreoPrueba(string emailDestino)
@@ -175,9 +226,9 @@ namespace negocio
             string destino = string.IsNullOrWhiteSpace(emailDestino) ? dirEmail : emailDestino.Trim();
             string asunto = "Prueba de correo - Clínica Médica";
             string cuerpo = "<div style='font-family:Arial,sans-serif;padding:20px;'>"
-                + "<h2 style='color:#0E7C86;'>Prueba de envío SMTP exitosa</h2>"
-                + "<p>Este correo confirma que la configuración SMTP de <strong>Clínica Médica</strong> funciona correctamente.</p>"
-                + "<p style='color:#64748b;font-size:12px;'>Fecha y hora del servidor: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") + "</p>"
+                + "<h2 style='color:#0E7C86;'>Prueba de envío de correo exitosa</h2>"
+                + "<p>Este mensaje confirma que el envío de notificaciones por correo de <strong>Clínica Médica</strong> funciona con normalidad.</p>"
+                + "<p style='color:#64748b;font-size:12px;'>Fecha y hora: " + DateTime.Now.ToString("dd/MM/yyyy HH:mm") + "</p>"
                 + "</div>";
 
             try

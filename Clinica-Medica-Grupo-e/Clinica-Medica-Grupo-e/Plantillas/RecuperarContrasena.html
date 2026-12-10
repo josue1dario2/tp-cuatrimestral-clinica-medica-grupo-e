@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<!--
+    PLANTILLA DE CORREO: recuperación de contraseña.
+    Diseño con tablas y estilos inline compatible con Gmail y Outlook.
+
+    VARIABLES:
+      {{NOMBRE}}            Nombre o usuario del destinatario
+      {{NOMBRE_USUARIO}}    Usuario para iniciar sesión
+      {{EMAIL}}             Correo de la cuenta
+      {{URL_RECUPERACION}}  Enlace temporal de un solo uso
+      {{MINUTOS_VALIDEZ}}   Minutos de vigencia del enlace (ej.: 30)
+-->
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Recuperación de contraseña - Clínica Médica</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f8f9ff; font-family: Arial, Helvetica, sans-serif; color: #0b1c30;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8f9ff;">
+        <tr>
+            <td align="center" style="padding: 24px 12px;">
+
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 600px; background-color: #ffffff; border-radius: 12px; overflow: hidden; border: 1px solid #e5eeff;">
+
+                    <!-- Franja superior -->
+                    <tr>
+                        <td style="height: 6px; line-height: 6px; font-size: 0; background-color: #0E7C86;">&nbsp;</td>
+                    </tr>
+
+                    <!-- Marca -->
+                    <tr>
+                        <td style="padding: 20px 24px 8px 24px;">
+                            <span style="font-size: 20px; font-weight: bold; color: #0b1c30;">Clínica Médica</span><br />
+                            <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #4d5f7b;">Gestión Integral de Salud</span>
+                        </td>
+                    </tr>
+
+                    <!-- Encabezado -->
+                    <tr>
+                        <td align="center" style="padding: 16px 24px 24px 24px; background-color: #eff4ff;">
+                            <span style="display: inline-block; padding: 4px 12px; border-radius: 999px; background-color: #0E7C86; color: #ffffff; font-size: 11px; font-weight: bold; letter-spacing: 1px; text-transform: uppercase;">Seguridad de cuenta</span>
+                            <h1 style="margin: 12px 0 6px 0; font-size: 24px; line-height: 32px; color: #0b1c30;">Restablecer su contraseña</h1>
+                            <p style="margin: 0; font-size: 14px; line-height: 20px; color: #4d5f7b;">
+                                Hola <strong style="color: #0b1c30;">{{NOMBRE}}</strong>, recibimos una solicitud para cambiar la contraseña de acceso a su cuenta.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Cuerpo -->
+                    <tr>
+                        <td style="padding: 24px;">
+
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-bottom: 16px; background-color: #eff4ff; border-radius: 8px;">
+                                <tr>
+                                    <td style="padding: 14px 16px;">
+                                        <span style="font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #00626a;">Datos de su cuenta</span><br />
+                                        <span style="font-size: 14px; line-height: 22px; color: #0b1c30;">
+                                            <strong>Usuario:</strong> <span style="font-family: 'Courier New', monospace; font-weight: bold;">{{NOMBRE_USUARIO}}</span><br />
+                                            <strong>Correo:</strong> {{EMAIL}}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p style="margin: 0 0 20px 0; font-size: 14px; line-height: 21px; color: #4d5f7b;">
+                                Haga clic en el siguiente botón para elegir su nueva contraseña. Por seguridad, este enlace es de <strong>un solo uso</strong> y vence en <strong>{{MINUTOS_VALIDEZ}} minutos</strong>.
+                            </p>
+
+                            <!-- Botón -->
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin: 8px auto 20px auto;">
+                                <tr>
+                                    <td align="center" style="border-radius: 8px; background-color: #0E7C86;">
+                                        <a href="{{URL_RECUPERACION}}" target="_blank" style="display: inline-block; padding: 13px 28px; font-size: 14px; font-weight: bold; color: #ffffff; text-decoration: none; border-radius: 8px;">Elegir nueva contraseña</a>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <p style="margin: 0; font-size: 12px; line-height: 18px; color: #6e797a; word-break: break-all;">
+                                Si el botón no funciona, copie y pegue este enlace en su navegador:<br />
+                                <a href="{{URL_RECUPERACION}}" style="color: #0E7C86;">{{URL_RECUPERACION}}</a>
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    <!-- Aviso de seguridad -->
+                    <tr>
+                        <td style="padding: 0 24px 24px 24px;">
+                            <p style="margin: 0; padding: 14px 16px; background-color: #fff4e5; border-left: 4px solid #B45309; border-radius: 8px; font-size: 12px; line-height: 18px; color: #5c2d04;">
+                                <strong>¿No solicitó este cambio?</strong> Puede ignorar este mensaje con tranquilidad: su contraseña actual seguirá siendo la misma.
+                            </p>
+                        </td>
+                    </tr>
+
+                    <!-- Pie -->
+                    <tr>
+                        <td align="center" style="padding: 20px 24px; background-color: #eff4ff; font-size: 11px; line-height: 16px; color: #6e797a;">
+                            Este es un correo automático, por favor no lo responda.<br />
+                            Contiene información confidencial protegida por la Ley 25.326 de Protección de Datos Personales.
+                        </td>
+                    </tr>
+
+                </table>
+
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
+

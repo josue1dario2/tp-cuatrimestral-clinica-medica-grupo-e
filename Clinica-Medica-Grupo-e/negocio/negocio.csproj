@@ -52,6 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AccesoDatos.cs" />
+    <Compile Include="AtencionNegocio.cs" />
     <Compile Include="EmailLogger.cs" />
     <Compile Include="EmailNegocio.cs" />
     <Compile Include="EmailService.cs" />
@@ -63,6 +64,7 @@
     <Compile Include="PacienteNegocio.cs" />
     <Compile Include="PlanObraSocialNegocio.cs" />
     <Compile Include="PlantillaAltaUsuarioNegocio.cs" />
+    <Compile Include="PlantillaRecuperacionNegocio.cs" />
     <Compile Include="PlantillasNegocio.cs" />
     <Compile Include="PlantillaUsuarioNegocio.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

@@ -43,6 +43,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Atencion.cs" />
     <Compile Include="Especialidad.cs" />
     <Compile Include="EstadoTurno.cs" />
     <Compile Include="Medico.cs" />

@@ -68,6 +68,7 @@
     <Content Include="Content\Login.css" />
     <Content Include="Content\medico.css" />
     <Content Include="AdminRecep.Master" />
+    <Content Include="AtencionTurno.aspx" />
     <Content Include="FormularioModificarUsuario.aspx" />
     <Content Include="GestionObraSociales.aspx" />
     <Content Include="LogEmails.aspx" />
@@ -94,10 +95,14 @@
     <Content Include="Plantillas\AltaPaciente.html" />
     <Content Include="Plantillas\AltaUsuario.html" />
     <Content Include="Plantillas\NotificacionTurno.html" />
+    <Content Include="Plantillas\RecuperarContrasena.html" />
     <Content Include="PlanesObraSocial.aspx" />
+    <Content Include="RecuperarContrasena.aspx" />
     <Content Include="ReprogramarTurno.aspx" />
+    <Content Include="Scripts\atencion-turno.js" />
     <Content Include="Scripts\estadisticas.js" />
     <Content Include="Scripts\inicio-medico.js" />
+    <Content Include="Scripts\pacientes.js" />
     <Content Include="Scripts\reprogramar-turno.js" />
     <Content Include="Scripts\mis-turnos.js" />
     <Content Include="Scripts\turno-confirmado.js" />
@@ -109,6 +114,13 @@
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="AtencionTurno.aspx.cs">
+      <DependentUpon>AtencionTurno.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="AtencionTurno.aspx.designer.cs">
+      <DependentUpon>AtencionTurno.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Especialidades.aspx.cs">
       <DependentUpon>Especialidades.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -224,6 +236,13 @@
     </Compile>
     <Compile Include="PlanesObraSocial.aspx.designer.cs">
       <DependentUpon>PlanesObraSocial.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="RecuperarContrasena.aspx.cs">
+      <DependentUpon>RecuperarContrasena.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="RecuperarContrasena.aspx.designer.cs">
+      <DependentUpon>RecuperarContrasena.aspx</DependentUpon>
     </Compile>
     <Compile Include="ReprogramarTurno.aspx.cs">
       <DependentUpon>ReprogramarTurno.aspx</DependentUpon>

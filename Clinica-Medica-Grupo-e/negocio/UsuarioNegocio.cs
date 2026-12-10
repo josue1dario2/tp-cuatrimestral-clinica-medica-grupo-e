@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
-using System.Security.AccessControl;
+using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
+using System.Web;
+using System.Web.Security;
 using dominio;
 namespace negocio
 {
@@ -267,7 +269,10 @@ namespace negocio
             if (string.IsNullOrWhiteSpace(NombreUsuario) || Pass == null)
                 return null;
 
-            Usuario usuario = BuscarUsuarioPorNombreUsuario(NombreUsuario);
+            string identificador = NombreUsuario.Trim();
+            Usuario usuario = BuscarUsuarioPorNombreUsuario(identificador);
+            if (usuario == null)
+                usuario = BuscarActivoPorUsuarioOEmail(identificador);
 
             if (usuario == null)
                 return null;
@@ -281,7 +286,108 @@ namespace negocio
             return usuario;
         }
 
+        private const string PropositoTokenRecuperacion = "ClinicaMedica.RecuperarPass.v1";
 
+        public Usuario BuscarActivoPorUsuarioOEmail(string identificador)
+        {
+            if (string.IsNullOrWhiteSpace(identificador))
+                return null;
 
+            string valor = identificador.Trim();
+            List<Usuario> todos = ListarUsuarios();
+            Usuario coincidencia = todos.FirstOrDefault(u =>
+                u.Activo &&
+                (string.Equals(u.NombreUsuario, valor, StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(u.Email, valor, StringComparison.OrdinalIgnoreCase)));
+
+            if (coincidencia == null)
+                return null;
+
+            Usuario completo = StoredBuscarPorID(coincidencia.Id);
+            return (completo != null && completo.Activo) ? completo : null;
+        }
+
+        public string GenerarTokenRecuperacion(Usuario usuario, int minutosValidez = 30)
+        {
+            ValidacionNegocio.RequerirNoNulo(usuario, "usuario", "El usuario es obligatorio.");
+            ValidacionNegocio.RequerirIdPositivo(usuario.Id, "usuario", "El identificador de usuario no es válido.");
+
+            Usuario completo = string.IsNullOrEmpty(usuario.Pass) ? StoredBuscarPorID(usuario.Id) : usuario;
+            if (completo == null || !completo.Activo)
+                throw new InvalidOperationException("El usuario no existe o no se encuentra activo.");
+
+            long expiraTicks = DateTime.UtcNow.AddMinutes(minutosValidez).Ticks;
+            string huella = CalcularHuellaClave(completo.Id, completo.Pass);
+            string payload = string.Format(CultureInfo.InvariantCulture, "{0}|{1}|{2}", completo.Id, expiraTicks, huella);
+
+            byte[] protegido = MachineKey.Protect(Encoding.UTF8.GetBytes(payload), PropositoTokenRecuperacion);
+            return HttpServerUtility.UrlTokenEncode(protegido);
+        }
+
+        public Usuario ValidarTokenRecuperacion(string token)
+        {
+            if (string.IsNullOrWhiteSpace(token))
+                return null;
+
+            try
+            {
+                byte[] protegido = HttpServerUtility.UrlTokenDecode(token.Trim());
+                if (protegido == null || protegido.Length == 0)
+                    return null;
+
+                byte[] bytesPlano = MachineKey.Unprotect(protegido, PropositoTokenRecuperacion);
+                string payload = Encoding.UTF8.GetString(bytesPlano);
+                string[] partes = payload.Split('|');
+                if (partes.Length != 3)
+                    return null;
+
+                int idUsuario;
+                long expiraTicks;
+                if (!int.TryParse(partes[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out idUsuario) ||
+                    !long.TryParse(partes[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out expiraTicks))
+                    return null;
+
+                if (DateTime.UtcNow.Ticks > expiraTicks)
+                    return null;
+
+                Usuario actual = StoredBuscarPorID(idUsuario);
+                if (actual == null || !actual.Activo)
+                    return null;
+
+                string huellaActual = CalcularHuellaClave(actual.Id, actual.Pass);
+                if (!string.Equals(huellaActual, partes[2], StringComparison.Ordinal))
+                    return null;
+
+                return actual;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        public Usuario RestablecerContrasenaConToken(string token, string nuevaContrasena)
+        {
+            ValidacionNegocio.RequerirTexto(nuevaContrasena, "nuevaContrasena", "La nueva contraseña es obligatoria.");
+            if (nuevaContrasena.Trim().Length < 4)
+                throw new ArgumentException("La contraseña debe tener al menos 4 caracteres.");
+
+            Usuario usuario = ValidarTokenRecuperacion(token);
+            if (usuario == null)
+                return null;
+
+            usuario.Pass = nuevaContrasena;
+            ModificarUsuario(usuario);
+            return usuario;
+        }
+
+        private static string CalcularHuellaClave(int idUsuario, string passActual)
+        {
+            using (SHA256 sha = SHA256.Create())
+            {
+                byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(idUsuario + ":" + (passActual ?? string.Empty)));
+                return Convert.ToBase64String(hash);
+            }
+        }
     }
 }

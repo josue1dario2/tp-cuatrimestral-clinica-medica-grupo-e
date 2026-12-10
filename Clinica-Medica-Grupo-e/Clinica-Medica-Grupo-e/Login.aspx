@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Iniciar sesión" Language="C#" MasterPageFile="~/MasterInicio.Master" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="Clinica_Medica_Grupo_e.Login" %>
+<%@ Page Title="Iniciar sesión" Language="C#" MasterPageFile="~/MasterInicio.Master" AutoEventWireup="true" CodeBehind="Login.aspx.cs" Inherits="Clinica_Medica_Grupo_e.Login" %>
 
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 
@@ -132,7 +132,7 @@
                         <div class="mb-4">
 
                             <label for="<%= txtUsuario.ClientID %>" class="form-label fw-semibold small">
-                                Nombre de usuario
+                                Usuario o correo electrónico
                             </label>
 
                             <div class="cl-input-group-icon">
@@ -143,8 +143,8 @@
                                     ID="txtUsuario"
                                     runat="server"
                                     CssClass="cl-form-control-custom"
-                                    placeholder="Ingresá tu usuario"
-                                    MaxLength="50">
+                                    placeholder="Ingresá tu usuario o correo"
+                                    MaxLength="80">
                                 </asp:TextBox>
 
                             </div>
@@ -200,11 +200,34 @@
 
                             </div>
 
-                            <a href="#" class="small fw-semibold">
+                            <asp:LinkButton
+                                ID="lnkOlvideContrasena"
+                                runat="server"
+                                OnClick="lnkOlvideContrasena_Click"
+                                CausesValidation="false"
+                                CssClass="small fw-semibold">
                                 ¿Olvidaste tu contraseña?
-                            </a>
+                            </asp:LinkButton>
 
                         </div>
+
+                        <!-- MENSAJE DE ÉXITO -->
+                        <asp:Panel
+                            ID="pnlExito"
+                            runat="server"
+                            Visible="false"
+                            CssClass="cl-alert-success mb-4">
+
+                            <div class="cl-success-icon-box">
+                                <i class="fa-solid fa-circle-check"></i>
+                            </div>
+
+                            <asp:Label
+                                ID="lblExito"
+                                runat="server">
+                            </asp:Label>
+
+                        </asp:Panel>
 
                         <!-- MENSAJE DE ERROR -->
                         <asp:Panel
