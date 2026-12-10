@@ -43,10 +43,7 @@ namespace Clinica_Medica_Grupo_e
             CargarEspecialidades();
             CargarMedicos();
 
-            DateTime fechaSugerida = DateTime.Today.AddDays(1);
-            if (fechaSugerida.DayOfWeek == DayOfWeek.Sunday)
-                fechaSugerida = fechaSugerida.AddDays(1);
-
+            DateTime fechaSugerida = FeriadoService.ObtenerProximoDiaHabil(DateTime.Today.AddDays(1));
             txtFecha.Text = fechaSugerida.ToString("yyyy-MM-dd");
 
             CargarHorariosDisponibles();
@@ -228,6 +225,21 @@ namespace Clinica_Medica_Grupo_e
                 return;
             }
 
+            if (fecha.Date < DateTime.Today)
+            {
+                ddlHora.Items.Add(new ListItem("-- Fecha pasada no disponible --", "0"));
+                lblEstadoHorario.Text = "La fecha no puede ser anterior al día de hoy.";
+                return;
+            }
+
+            string motivoNoHabil;
+            if (!FeriadoService.EsDiaHabilClinica(fecha, out motivoNoHabil))
+            {
+                ddlHora.Items.Add(new ListItem("-- Sin atención (día no hábil) --", "0"));
+                lblEstadoHorario.Text = motivoNoHabil;
+                return;
+            }
+
             if (idMedico <= 0)
             {
                 ddlHora.Items.Add(new ListItem("-- Seleccione un médico primero --", "0"));
@@ -402,9 +414,14 @@ namespace Clinica_Medica_Grupo_e
             DateTime fecha;
             if (DateTime.TryParse(txtFecha.Text, out fecha))
             {
+                string motivoNoHabil;
                 if (fecha.Date < DateTime.Today)
                 {
                     MostrarError("La fecha del turno no puede ser anterior al día de hoy.");
+                }
+                else if (!FeriadoService.EsDiaHabilClinica(fecha, out motivoNoHabil))
+                {
+                    MostrarError(motivoNoHabil);
                 }
             }
 
@@ -489,6 +506,14 @@ namespace Clinica_Medica_Grupo_e
                 if (fecha.Date < DateTime.Today)
                 {
                     MostrarError("La fecha de la cita no puede ser anterior al día de hoy.");
+                    txtFecha.Focus();
+                    return;
+                }
+
+                string motivoDiaNoHabil;
+                if (!FeriadoService.EsDiaHabilClinica(fecha, out motivoDiaNoHabil))
+                {
+                    MostrarError(motivoDiaNoHabil);
                     txtFecha.Focus();
                     return;
                 }
