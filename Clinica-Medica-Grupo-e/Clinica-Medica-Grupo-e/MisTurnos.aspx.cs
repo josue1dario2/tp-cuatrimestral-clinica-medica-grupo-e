@@ -276,7 +276,7 @@ namespace Clinica_Medica_Grupo_e
                     break;
             }
 
-            if (turno.EsPendiente)
+            if (turno.EsPendiente && turno.Fecha.Date <= DateTime.Today)
             {
                 accionComando = "Atender";
                 accionIcono = "bi-hospital";
@@ -291,6 +291,13 @@ namespace Clinica_Medica_Grupo_e
                     accionTexto = "Atender";
                     accionCss = "btn-cl-secondary text-cl-primary";
                 }
+            }
+            else if (turno.EsPendiente)
+            {
+                accionTexto = "Ver turno";
+                accionComando = "VerFicha";
+                accionCss = "btn-cl-secondary text-secondary";
+                accionIcono = "bi-eye";
             }
             else if (turno.Estado == EstadoTurno.Cerrado)
             {

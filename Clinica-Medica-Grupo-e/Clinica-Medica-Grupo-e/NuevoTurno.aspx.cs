@@ -43,7 +43,7 @@ namespace Clinica_Medica_Grupo_e
             CargarEspecialidades();
             CargarMedicos();
 
-            DateTime fechaSugerida = FeriadoService.ObtenerProximoDiaHabil(DateTime.Today.AddDays(1));
+            DateTime fechaSugerida = FeriadoService.ObtenerProximoDiaHabil(DateTime.Today);
             txtFecha.Text = fechaSugerida.ToString("yyyy-MM-dd");
 
             CargarHorariosDisponibles();
