@@ -18,7 +18,7 @@ namespace Clinica_Medica_Grupo_e
             if (!IsPostBack)
             {
                 int idTurno;
-                if (!int.TryParse(Request.QueryString["id"], out idTurno) || idTurno <= 0)
+                if (!WebHelper.TryObtenerIdQueryString(this, "id", out idTurno))
                 {
                     Seguridad.RedirigirSeguro(this, "~/Turnos.aspx");
                     return;
@@ -54,9 +54,8 @@ namespace Clinica_Medica_Grupo_e
                         lblPacienteDni.Text = turno.Paciente.Dni;
                         lblPacienteTelefono.Text = !string.IsNullOrEmpty(turno.Paciente.Telefono) ? turno.Paciente.Telefono : "No informado";
 
-                        string mensajeErrorCorreo = Session["MensajeCorreo"] as string;
+                        string mensajeErrorCorreo = WebHelper.ConsumirMensajeFlash(this, "MensajeCorreo");
                         bool? correoEnviado = Session["CorreoEnviado"] as bool?;
-                        Session.Remove("MensajeCorreo");
                         Session.Remove("CorreoEnviado");
 
                         pnlEmailEnviado.Visible = false;
@@ -114,8 +113,7 @@ namespace Clinica_Medica_Grupo_e
             }
             catch (Exception ex)
             {
-                Session["error"] = ex.ToString();
-                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                Seguridad.RedirigirAError(this, ex);
             }
         }
 

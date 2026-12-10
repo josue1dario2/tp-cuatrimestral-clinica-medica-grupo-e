@@ -233,6 +233,7 @@
       <DependentUpon>ReprogramarTurno.aspx</DependentUpon>
     </Compile>
     <Compile Include="Seguridad.cs" />
+    <Compile Include="WebHelper.cs" />
     <Compile Include="MasterInicio.Master.cs">
       <DependentUpon>MasterInicio.Master</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

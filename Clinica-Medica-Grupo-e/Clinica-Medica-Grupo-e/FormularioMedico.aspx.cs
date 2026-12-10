@@ -21,7 +21,7 @@ namespace Clinica_Medica_Grupo_e
             get
             {
                 int id;
-                return int.TryParse(Request.QueryString["id"], out id) && id > 0 ? id : 0;
+                return WebHelper.TryObtenerIdQueryString(this, "id", out id) ? id : 0;
             }
         }
 
@@ -37,7 +37,7 @@ namespace Clinica_Medica_Grupo_e
 
             lblErrorValidacion.Visible = false;
 
-            if (Request.QueryString["id"] != null && IdMedicoQueryString <= 0)
+            if (WebHelper.TieneParametroQueryString(this, "id") && IdMedicoQueryString <= 0)
             {
                 Seguridad.RedirigirSeguro(this, "~/Medicos.aspx");
                 return;
@@ -82,8 +82,7 @@ namespace Clinica_Medica_Grupo_e
                     }
                     catch (Exception ex)
                     {
-                        Session.Add("error", ex.ToString());
-                        Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                        Seguridad.RedirigirAError(this, ex);
                         return;
                     }
                 }
@@ -198,8 +197,7 @@ namespace Clinica_Medica_Grupo_e
                     return;
                 }
 
-                Session.Add("error", ex.ToString());
-                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                Seguridad.RedirigirAError(this, ex);
             }
         }
 
@@ -240,8 +238,7 @@ namespace Clinica_Medica_Grupo_e
             }
             catch (Exception ex)
             {
-                Session.Add("error", ex.ToString());
-                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                Seguridad.RedirigirAError(this, ex);
             }
         }
     }

@@ -34,10 +34,6 @@ namespace negocio
 
                 return lista;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -46,7 +42,7 @@ namespace negocio
 
         public Especialidad buscarPorId(int id)
         {
-            if (id <= 0)
+            if (!ValidacionNegocio.EsIdValido(id))
                 return null;
 
             List<Especialidad> lista = listar(id.ToString());
@@ -78,10 +74,6 @@ namespace negocio
                 }
                 return false;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -90,11 +82,8 @@ namespace negocio
 
         public void agregar(Especialidad nuevo)
         {
-            if (nuevo == null)
-                throw new ArgumentNullException("nuevo", "Los datos de la especialidad son obligatorios.");
-
-            if (string.IsNullOrWhiteSpace(nuevo.Descripcion))
-                throw new ArgumentException("La descripción de la especialidad es obligatoria.", "nuevo");
+            ValidacionNegocio.RequerirNoNulo(nuevo, "nuevo", "Los datos de la especialidad son obligatorios.");
+            ValidacionNegocio.RequerirTexto(nuevo.Descripcion, "nuevo", "La descripción de la especialidad es obligatoria.");
 
             if (existe(nuevo.Descripcion))
             {
@@ -109,10 +98,6 @@ namespace negocio
                 datos.setearParametro("@Descripcion", nuevo.Descripcion.Trim());
                 datos.ejecutarAccion();
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -121,14 +106,9 @@ namespace negocio
 
         public void modificar(Especialidad mod)
         {
-            if (mod == null)
-                throw new ArgumentNullException("mod", "Los datos de la especialidad son obligatorios.");
-
-            if (mod.Id <= 0)
-                throw new ArgumentException("El identificador de la especialidad debe ser mayor a cero.", "mod");
-
-            if (string.IsNullOrWhiteSpace(mod.Descripcion))
-                throw new ArgumentException("La descripción de la especialidad es obligatoria.", "mod");
+            ValidacionNegocio.RequerirNoNulo(mod, "mod", "Los datos de la especialidad son obligatorios.");
+            ValidacionNegocio.RequerirIdPositivo(mod.Id, "mod", "El identificador de la especialidad debe ser mayor a cero.");
+            ValidacionNegocio.RequerirTexto(mod.Descripcion, "mod", "La descripción de la especialidad es obligatoria.");
 
             if (existe(mod.Descripcion, mod.Id))
             {
@@ -144,10 +124,6 @@ namespace negocio
                 datos.setearParametro("@Descripcion", mod.Descripcion.Trim());
                 datos.ejecutarAccion();
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -156,8 +132,7 @@ namespace negocio
 
         public void eliminar(int id)
         {
-            if (id <= 0)
-                throw new ArgumentException("El identificador de la especialidad debe ser mayor a cero.", "id");
+            ValidacionNegocio.RequerirIdPositivo(id, "id", "El identificador de la especialidad debe ser mayor a cero.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -166,10 +141,6 @@ namespace negocio
                 datos.setearProcedimiento("storedEliminarEspecialidad");
                 datos.setearParametro("@Id", id);
                 datos.ejecutarAccion();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {

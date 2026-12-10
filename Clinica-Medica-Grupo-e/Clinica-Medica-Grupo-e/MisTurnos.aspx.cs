@@ -40,19 +40,9 @@ namespace Clinica_Medica_Grupo_e
 
         // Carga principal
 
-        private int ObtenerIdMedico()
-        {
-            Usuario usuario = Session["Usuario"] as Usuario;
-            if (usuario == null) return 0;
-
-            Medico logueado = new MedicoNegocio().buscarPorIdUsuario(usuario.Id);
-            return logueado != null ? logueado.Id : 0;
-        }
-
-
         private void CargarAgenda()
         {
-            int idMedico = ObtenerIdMedico();
+            int idMedico = Seguridad.ObtenerIdMedicoActual(this);
             if (idMedico == 0)
             {
                 MostrarError("Su usuario no tiene un médico asociado.");
@@ -331,17 +321,6 @@ namespace Clinica_Medica_Grupo_e
                 AccionIcono = accionIcono
             };
         }
-
-        //private static bool EsPendiente(EstadoTurno estado)
-        //{
-        //    return estado == EstadoTurno.Nuevo || estado == EstadoTurno.Reprogramado;
-        //}
-
-
-        
-
-        
-
 
         // Eventos
 

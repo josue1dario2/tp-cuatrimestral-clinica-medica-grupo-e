@@ -18,8 +18,7 @@ namespace Clinica_Medica_Grupo_e
             get
             {
                 int id;
-                int.TryParse(Request.QueryString["idObraSocial"], out id);
-                return id;
+                return WebHelper.TryObtenerIdQueryString(this, "idObraSocial", out id) ? id : 0;
             }
         }
 

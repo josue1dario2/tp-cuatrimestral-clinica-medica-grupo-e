@@ -11,7 +11,7 @@ namespace negocio
         public List<PlanObraSocial> ListarSP(string texto, int? idObraSocial, bool? activo)
         {
             List<PlanObraSocial> lista = new List<PlanObraSocial>();
-            if (idObraSocial.HasValue && idObraSocial.Value <= 0)
+            if (idObraSocial.HasValue && !ValidacionNegocio.EsIdValido(idObraSocial.Value))
                 return lista;
 
             AccesoDatos datos = new AccesoDatos();
@@ -54,7 +54,7 @@ namespace negocio
 
         public PlanObraSocial BuscarPorIDSP(int id)
         {
-            if (id <= 0)
+            if (!ValidacionNegocio.EsIdValido(id))
                 return null;
 
             PlanObraSocial plan = null;
@@ -91,14 +91,9 @@ namespace negocio
 
         public void RegistrarSP(PlanObraSocial nuevo)
         {
-            if (nuevo == null)
-                throw new ArgumentNullException("nuevo", "Los datos del plan son obligatorios.");
-
-            if (nuevo.IdObraSocial <= 0)
-                throw new ArgumentException("Debe indicar una obra social válida para el plan.", "nuevo");
-
-            if (string.IsNullOrWhiteSpace(nuevo.NombrePlan))
-                throw new ArgumentException("El nombre del plan es obligatorio.", "nuevo");
+            ValidacionNegocio.RequerirNoNulo(nuevo, "nuevo", "Los datos del plan son obligatorios.");
+            ValidacionNegocio.RequerirIdPositivo(nuevo.IdObraSocial, "nuevo", "Debe indicar una obra social válida para el plan.");
+            ValidacionNegocio.RequerirTexto(nuevo.NombrePlan, "nuevo", "El nombre del plan es obligatorio.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -119,17 +114,10 @@ namespace negocio
 
         public void ModificarSP(PlanObraSocial modificado)
         {
-            if (modificado == null)
-                throw new ArgumentNullException("modificado", "Los datos del plan son obligatorios.");
-
-            if (modificado.IdPlan <= 0)
-                throw new ArgumentException("El identificador del plan debe ser mayor a cero.", "modificado");
-
-            if (modificado.IdObraSocial <= 0)
-                throw new ArgumentException("Debe indicar una obra social válida para el plan.", "modificado");
-
-            if (string.IsNullOrWhiteSpace(modificado.NombrePlan))
-                throw new ArgumentException("El nombre del plan es obligatorio.", "modificado");
+            ValidacionNegocio.RequerirNoNulo(modificado, "modificado", "Los datos del plan son obligatorios.");
+            ValidacionNegocio.RequerirIdPositivo(modificado.IdPlan, "modificado", "El identificador del plan debe ser mayor a cero.");
+            ValidacionNegocio.RequerirIdPositivo(modificado.IdObraSocial, "modificado", "Debe indicar una obra social válida para el plan.");
+            ValidacionNegocio.RequerirTexto(modificado.NombrePlan, "modificado", "El nombre del plan es obligatorio.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -151,8 +139,7 @@ namespace negocio
 
         public void ModificarEstadoSP(int id)
         {
-            if (id <= 0)
-                throw new ArgumentException("El identificador del plan debe ser mayor a cero.", "id");
+            ValidacionNegocio.RequerirIdPositivo(id, "id", "El identificador del plan debe ser mayor a cero.");
 
             AccesoDatos datos = new AccesoDatos();
 

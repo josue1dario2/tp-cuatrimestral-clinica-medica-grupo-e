@@ -109,12 +109,6 @@ namespace Clinica_Medica_Grupo_e
             aplicarFiltros();
         }
 
-        protected void txtFiltro_TextChanged(object sender, EventArgs e)
-        {
-            dgvMedicos.PageIndex = 0;
-            aplicarFiltros();
-        }
-
         protected void btnBuscar_Click(object sender, EventArgs e)
         {
             dgvMedicos.PageIndex = 0;

@@ -13,10 +13,9 @@ namespace Clinica_Medica_Grupo_e
     {
         private bool TryObtenerParametros(out int id, out string modo)
         {
-            id = 0;
             modo = (Request.QueryString["modo"] ?? string.Empty).Trim().ToLowerInvariant();
 
-            if (!int.TryParse(Request.QueryString["id"], out id) || id <= 0)
+            if (!WebHelper.TryObtenerIdQueryString(this, "id", out id))
                 return false;
 
             return modo == "datos" || modo == "password";

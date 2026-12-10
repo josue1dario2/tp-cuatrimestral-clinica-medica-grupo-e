@@ -46,10 +46,9 @@ namespace Clinica_Medica_Grupo_e
 
                 // Mensaje que deja otra página antes de volver acá (por ejemplo, CancelarTurno.aspx).
                 // Va después de Buscar(), porque Buscar() oculta los mensajes.
-                string mensaje = Session["MensajeTurnos"] as string;
+                string mensaje = WebHelper.ConsumirMensajeFlash(this, "MensajeTurnos");
                 if (mensaje != null)
                 {
-                    Session.Remove("MensajeTurnos");
                     MostrarExito(mensaje);
                 }
             }
@@ -357,15 +356,6 @@ namespace Clinica_Medica_Grupo_e
         }
 
 
-        /// "35111222" -> "35.111.222".
-
-        private static string FormatearDni(string dni)
-        {
-            long numero;
-            return long.TryParse(dni, out numero) ? numero.ToString("#,0", Cultura) : dni;
-        }
-
-
         // Modal de detalle
 
 
@@ -433,9 +423,8 @@ namespace Clinica_Medica_Grupo_e
                     break;
 
                 case "Reprogramar":
-                    Session.Add("idReprogTurno", idTurno);
-                    Response.Redirect("~/ReprogramarTurno.aspx");
-                    //Response.Redirect("~/ReprogramarTurno.aspx?id=" + idTurno);
+                    Session["idReprogTurno"] = idTurno;
+                    Seguridad.RedirigirSeguro(this, "~/ReprogramarTurno.aspx");
                     break;
 
                 case "Cancelar":

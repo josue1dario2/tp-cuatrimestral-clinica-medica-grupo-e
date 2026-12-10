@@ -30,10 +30,6 @@ namespace negocio
 
                 return lista;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -65,10 +61,6 @@ namespace negocio
 
                 return lista;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -77,7 +69,7 @@ namespace negocio
 
         public TurnoTrabajo buscarPorId(int id)
         {
-            if (id <= 0)
+            if (!ValidacionNegocio.EsIdValido(id))
                 return null;
 
             foreach (TurnoTrabajo turno in listarParaGestion())
@@ -102,10 +94,6 @@ namespace negocio
                 datos.setearParametro("@HoraSalida", nuevo.HoraSalida);
                 datos.ejecutarAccion();
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -127,10 +115,6 @@ namespace negocio
                 datos.setearParametro("@HoraSalida", mod.HoraSalida);
                 datos.ejecutarAccion();
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -140,8 +124,7 @@ namespace negocio
         // Baja lógica: Activo = 0.
         public void eliminar(int id)
         {
-            if (id <= 0)
-                throw new ArgumentException("El identificador del turno de trabajo debe ser mayor a cero.", "id");
+            ValidacionNegocio.RequerirIdPositivo(id, "id", "El identificador del turno de trabajo debe ser mayor a cero.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -150,10 +133,6 @@ namespace negocio
                 datos.setearProcedimiento("storedEliminarTurnoTrabajo");
                 datos.setearParametro("@Id", id);
                 datos.ejecutarAccion();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {
@@ -164,8 +143,7 @@ namespace negocio
         // Vuelve a activar un turno dado de baja: Activo = 1.
         public void reactivar(int id)
         {
-            if (id <= 0)
-                throw new ArgumentException("El identificador del turno de trabajo debe ser mayor a cero.", "id");
+            ValidacionNegocio.RequerirIdPositivo(id, "id", "El identificador del turno de trabajo debe ser mayor a cero.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -175,10 +153,6 @@ namespace negocio
                 datos.setearParametro("@Id", id);
                 datos.ejecutarAccion();
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -187,17 +161,14 @@ namespace negocio
 
         private void validarTurnoTrabajo(TurnoTrabajo turno, bool requiereId)
         {
-            if (turno == null)
-                throw new ArgumentNullException("turno", "Los datos del turno de trabajo son obligatorios.");
+            ValidacionNegocio.RequerirNoNulo(turno, "turno", "Los datos del turno de trabajo son obligatorios.");
 
-            if (requiereId && turno.Id <= 0)
-                throw new ArgumentException("El identificador del turno de trabajo debe ser mayor a cero.", "turno");
+            if (requiereId)
+                ValidacionNegocio.RequerirIdPositivo(turno.Id, "turno", "El identificador del turno de trabajo debe ser mayor a cero.");
 
-            if (string.IsNullOrWhiteSpace(turno.Nombre))
-                throw new ArgumentException("El nombre del turno de trabajo es obligatorio.", "turno");
-
-            if (turno.HoraEntrada < 0 || turno.HoraEntrada > 23 || turno.HoraSalida <= turno.HoraEntrada || turno.HoraSalida > 24)
-                throw new ArgumentException("El rango horario del turno de trabajo no es válido.", "turno");
+            ValidacionNegocio.RequerirTexto(turno.Nombre, "turno", "El nombre del turno de trabajo es obligatorio.");
+            ValidacionNegocio.RequerirRangoEntero(turno.HoraEntrada, 0, 23, "turno", "El rango horario del turno de trabajo no es válido.");
+            ValidacionNegocio.RequerirRangoEntero(turno.HoraSalida, turno.HoraEntrada + 1, 24, "turno", "El rango horario del turno de trabajo no es válido.");
         }
     }
 }

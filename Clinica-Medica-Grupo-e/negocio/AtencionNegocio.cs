@@ -15,11 +15,10 @@ namespace negocio
         /// Cierra el turno (Estado Cerrado) y guarda la atención, en una sola transacción.
         public int cerrarTurno(Atencion atencion, int idMedico)
         {
-            if (atencion == null || atencion.Turno == null || atencion.Turno.Id <= 0 || idMedico <= 0)
+            if (atencion == null || atencion.Turno == null || !ValidacionNegocio.EsIdValido(atencion.Turno.Id) || !ValidacionNegocio.EsIdValido(idMedico))
                 return RESULTADO_NO_PENDIENTE;
 
-            if (string.IsNullOrWhiteSpace(atencion.Evolucion))
-                throw new ArgumentException("La evolución clínica es obligatoria.", "atencion");
+            ValidacionNegocio.RequerirTexto(atencion.Evolucion, "atencion", "La evolución clínica es obligatoria.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -46,7 +45,7 @@ namespace negocio
         /// Marca el turno como No asistió. Devuelve los mismos códigos que cerrarTurno.
         public int marcarNoAsistio(int idTurno, int idMedico)
         {
-            if (idTurno <= 0 || idMedico <= 0)
+            if (!ValidacionNegocio.EsIdValido(idTurno) || !ValidacionNegocio.EsIdValido(idMedico))
                 return RESULTADO_NO_PENDIENTE;
 
             AccesoDatos datos = new AccesoDatos();
@@ -67,7 +66,7 @@ namespace negocio
         /// Atención registrada de un turno, o null si el turno no tiene.
         public Atencion buscarPorTurno(int idTurno)
         {
-            if (idTurno <= 0)
+            if (!ValidacionNegocio.EsIdValido(idTurno))
                 return null;
 
             AccesoDatos datos = new AccesoDatos();
@@ -90,7 +89,7 @@ namespace negocio
         public List<Atencion> listarAnteriores(int idPaciente, int idMedico, int idTurnoActual)
         {
             List<Atencion> lista = new List<Atencion>();
-            if (idPaciente <= 0 || idMedico <= 0)
+            if (!ValidacionNegocio.EsIdValido(idPaciente) || !ValidacionNegocio.EsIdValido(idMedico))
                 return lista;
 
             AccesoDatos datos = new AccesoDatos();

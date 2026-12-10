@@ -34,7 +34,7 @@ namespace negocio
         /// ordenados por fecha y hora.
         public List<Turno> listarPorMedico(int idMedico, DateTime desde, DateTime hasta)
         {
-            if (idMedico <= 0)
+            if (!ValidacionNegocio.EsIdValido(idMedico))
                 return new List<Turno>();
 
             FiltroTurnos filtro = new FiltroTurnos();
@@ -104,10 +104,6 @@ namespace negocio
 
                 return lista;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -117,7 +113,7 @@ namespace negocio
         /// Busca un turno por Id. Devuelve null si no existe.
         public Turno buscarPorId(int id)
         {
-            if (id <= 0)
+            if (!ValidacionNegocio.EsIdValido(id))
                 return null;
 
             AccesoDatos datos = new AccesoDatos();
@@ -130,10 +126,6 @@ namespace negocio
 
                 return datos.Lector.Read() ? armarTurno(datos) : null;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -143,23 +135,21 @@ namespace negocio
         /// Registra un nuevo turno y devuelve el Id asignado.
         public int agregar(Turno nuevo)
         {
-            if (nuevo == null)
-                throw new ArgumentNullException("nuevo", "Los datos del turno son obligatorios.");
+            ValidacionNegocio.RequerirNoNulo(nuevo, "nuevo", "Los datos del turno son obligatorios.");
 
-            if (nuevo.Paciente == null || nuevo.Paciente.Id <= 0)
+            if (nuevo.Paciente == null || !ValidacionNegocio.EsIdValido(nuevo.Paciente.Id))
                 throw new ArgumentException("Debe indicar un paciente válido.", "nuevo");
 
-            if (nuevo.Medico == null || nuevo.Medico.Id <= 0)
+            if (nuevo.Medico == null || !ValidacionNegocio.EsIdValido(nuevo.Medico.Id))
                 throw new ArgumentException("Debe indicar un médico válido.", "nuevo");
 
-            if (nuevo.Especialidad == null || nuevo.Especialidad.Id <= 0)
+            if (nuevo.Especialidad == null || !ValidacionNegocio.EsIdValido(nuevo.Especialidad.Id))
                 throw new ArgumentException("Debe indicar una especialidad válida.", "nuevo");
 
             if (nuevo.Fecha == DateTime.MinValue)
                 throw new ArgumentException("La fecha del turno no es válida.", "nuevo");
 
-            if (nuevo.Hora < 0 || nuevo.Hora > 23)
-                throw new ArgumentException("La hora del turno no es válida.", "nuevo");
+            ValidacionNegocio.RequerirRangoEntero(nuevo.Hora, 0, 23, "nuevo", "La hora del turno no es válida.");
 
             AccesoDatos datos = new AccesoDatos();
             try
@@ -214,7 +204,7 @@ namespace negocio
                     datos.setearParametro("@Estado", 1);
                     return datos.ejecutarAccionScalar();
                 }
-                throw ex;
+                throw;
             }
             finally
             {
@@ -226,11 +216,10 @@ namespace negocio
         /// Devuelve false si el turno no existe o ya no se puede cancelar.
         public bool cancelar(int id, string motivo)
         {
-            if (id <= 0)
+            if (!ValidacionNegocio.EsIdValido(id))
                 return false;
 
-            if (string.IsNullOrWhiteSpace(motivo))
-                throw new ArgumentException("El motivo de cancelación es obligatorio.", "motivo");
+            ValidacionNegocio.RequerirTexto(motivo, "motivo", "El motivo de cancelación es obligatorio.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -240,10 +229,6 @@ namespace negocio
                 datos.setearParametro("@Id", id);
                 datos.setearParametro("@Motivo", motivo);
                 return datos.ejecutarAccionScalar() > 0;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {
@@ -256,17 +241,16 @@ namespace negocio
         /// -2 médico inválido, -3 fecha u hora inválida, -4 sin cambios.
         public int reprogramar(int id, int idMedico, DateTime fecha, int hora, string motivo)
         {
-            if (id <= 0)
+            if (!ValidacionNegocio.EsIdValido(id))
                 return 0;
 
-            if (idMedico <= 0)
+            if (!ValidacionNegocio.EsIdValido(idMedico))
                 return -2;
 
             if (fecha == DateTime.MinValue || hora < 0 || hora > 23)
                 return -3;
 
-            if (string.IsNullOrWhiteSpace(motivo))
-                throw new ArgumentException("El motivo de reprogramación es obligatorio.", "motivo");
+            ValidacionNegocio.RequerirTexto(motivo, "motivo", "El motivo de reprogramación es obligatorio.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -280,22 +264,16 @@ namespace negocio
                 datos.setearParametro("@Motivo", motivo);
                 return datos.ejecutarAccionScalar();
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
             }
         }
 
-
-
         /// Verifica si el médico ya tiene un turno reservado en esa fecha y horario.
         public bool existeTurno(int idMedico, DateTime fecha, int hora)
         {
-            if (idMedico <= 0 || fecha == DateTime.MinValue || hora < 0 || hora > 23)
+            if (!ValidacionNegocio.EsIdValido(idMedico) || fecha == DateTime.MinValue || hora < 0 || hora > 23)
                 return false;
 
             AccesoDatos datos = new AccesoDatos();
@@ -313,10 +291,6 @@ namespace negocio
 
                 return false;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -327,7 +301,7 @@ namespace negocio
         public List<int> listarHorasOcupadas(int idMedico, DateTime fecha)
         {
             List<int> horas = new List<int>();
-            if (idMedico <= 0 || fecha == DateTime.MinValue)
+            if (!ValidacionNegocio.EsIdValido(idMedico) || fecha == DateTime.MinValue)
                 return horas;
 
             AccesoDatos datos = new AccesoDatos();
@@ -344,10 +318,6 @@ namespace negocio
                 }
 
                 return horas;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {

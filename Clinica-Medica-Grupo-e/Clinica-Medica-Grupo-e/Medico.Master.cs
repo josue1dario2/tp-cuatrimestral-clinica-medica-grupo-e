@@ -15,33 +15,8 @@ namespace Clinica_Medica_Grupo_e
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
-
-            
-            if (Session["Usuario"] == null)
-            {
-                Session["MensajeLogin"] = "Debés iniciar sesión para acceder al sistema.";
-
-                Response.Redirect("~/Login.aspx", false);
-                Context.ApplicationInstance.CompleteRequest();
+            if (!Seguridad.RequiereMedico(Page))
                 return;
-            }
-
-            Usuario usuario = (Usuario)Session["Usuario"];
-
-           
-            if (usuario.TipoUsuario != TipoUsuario.Medico)
-            {
-                Response.Redirect("~/InicioAdmin.aspx", false);
-                Context.ApplicationInstance.CompleteRequest();
-                return;
-            }
-
-
-
-
-
-
 
             if (!IsPostBack && lblFechaActual != null)
             {
@@ -61,8 +36,22 @@ namespace Clinica_Medica_Grupo_e
         // Cierre de Sesión
         protected void btnLogout_Click(object sender, EventArgs e)
         {
+            Usuario usuario = Seguridad.UsuarioActual(Page);
+            if (usuario != null)
+            {
+                try
+                {
+                    new UsuarioNegocio().ActualizarUltimaConexion(usuario.Id);
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Trace.TraceWarning("Medico.Master: no se pudo actualizar última conexión. " + ex.Message);
+                }
+            }
+
             Session.Clear();
-            Response.Redirect("InicioMedico.aspx", false);
+            Session.Abandon();
+            Seguridad.RedirigirSeguro(Page, "~/Login.aspx");
         }
     }
 }

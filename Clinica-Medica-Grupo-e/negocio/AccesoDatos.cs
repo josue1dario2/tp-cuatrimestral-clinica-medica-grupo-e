@@ -39,48 +39,27 @@ namespace negocio
         public void ejecutarLectura()
         {
             comando.Connection = conexion;
-            try
-            {
-                conexion.Open();
-                lector = comando.ExecuteReader();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            conexion.Open();
+            lector = comando.ExecuteReader();
         }
 
         public void ejecutarAccion()
         {
             comando.Connection = conexion;
-            try
-            {
-                conexion.Open();
-                comando.ExecuteNonQuery();
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            conexion.Open();
+            comando.ExecuteNonQuery();
         }
 
         public int ejecutarAccionScalar()
         {
             comando.Connection = conexion;
-            try
-            {
-                conexion.Open();
-                return int.Parse(comando.ExecuteScalar().ToString());
-            }
-            catch (Exception)
-            {
-                throw;
-            }
+            conexion.Open();
+            return int.Parse(comando.ExecuteScalar().ToString());
         }
 
         public void setearParametro(string nombre, object valor)
         {
-            comando.Parameters.AddWithValue(nombre, valor);
+            comando.Parameters.AddWithValue(nombre, valor ?? DBNull.Value);
         }
 
         public void cerrarConexion()

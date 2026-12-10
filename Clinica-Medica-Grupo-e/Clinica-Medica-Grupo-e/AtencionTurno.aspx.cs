@@ -62,7 +62,7 @@ namespace Clinica_Medica_Grupo_e
                 int idMedico;
                 try
                 {
-                    idMedico = ObtenerIdMedico();
+                    idMedico = Seguridad.ObtenerIdMedicoActual(this);
                 }
                 catch (Exception ex)
                 {
@@ -84,20 +84,10 @@ namespace Clinica_Medica_Grupo_e
 
         private bool TryObtenerIdTurnoEntrada(out int idTurno)
         {
-            object valorTurno = Session["idAtencionTurno"];
-            Session.Remove("idAtencionTurno");
-
-            if (valorTurno is int && (int)valorTurno > 0)
-            {
-                idTurno = (int)valorTurno;
-                return true;
-            }
-
-            if (int.TryParse(Request.QueryString["id"], out idTurno) && idTurno > 0)
+            if (WebHelper.ConsumirIdSesion(this, "idAtencionTurno", out idTurno))
                 return true;
 
-            idTurno = 0;
-            return false;
+            return WebHelper.TryObtenerIdQueryString(this, "id", out idTurno);
         }
 
         private void LimpiarEstado()
@@ -106,15 +96,6 @@ namespace Clinica_Medica_Grupo_e
             ViewState.Remove("AtencionTurno_IdMedico");
             Session.Remove("AtencionTurno_IdTurno");
             Session.Remove("AtencionTurno_IdMedico");
-        }
-
-        private int ObtenerIdMedico()
-        {
-            Usuario usuario = Session["Usuario"] as Usuario;
-            if (usuario == null) return 0;
-
-            Medico logueado = new MedicoNegocio().buscarPorIdUsuario(usuario.Id);
-            return logueado != null ? logueado.Id : 0;
         }
 
         // El RadioButton dibuja el <input> sin clases: se le agregan las de Bootstrap.

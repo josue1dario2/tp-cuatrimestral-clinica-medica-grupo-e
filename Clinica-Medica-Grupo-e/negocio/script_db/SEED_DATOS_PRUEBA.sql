@@ -107,9 +107,6 @@ WHERE NOT EXISTS (
 );
 GO
 
--- -----------------------------------------------------------------------------
--- 4. MÉDICOS DESTACADOS DE PRUEBA (vinculados a usuarios y horarios variados)
--- -----------------------------------------------------------------------------
 DECLARE @IdManana     INT = (SELECT TOP 1 Id FROM dbo.TURNOS_TRABAJO WHERE Nombre = 'Mañana'     AND Activo = 1 ORDER BY Id);
 DECLARE @IdIntermedio INT = (SELECT TOP 1 Id FROM dbo.TURNOS_TRABAJO WHERE Nombre = 'Intermedio' AND Activo = 1 ORDER BY Id);
 DECLARE @IdTarde      INT = (SELECT TOP 1 Id FROM dbo.TURNOS_TRABAJO WHERE Nombre = 'Tarde'      AND Activo = 1 ORDER BY Id);
@@ -121,7 +118,6 @@ SET @IdIntermedio = ISNULL(@IdIntermedio, @IdTurnoFallback);
 SET @IdTarde      = ISNULL(@IdTarde,      @IdTurnoFallback);
 SET @IdNoche      = ISNULL(@IdNoche,      @IdTurnoFallback);
 
--- Vincular usuario 'favaloro' al Dr. René Favaloro si aún no tiene usuario asignado.
 DECLARE @IdUsuarioFavaloro INT = (SELECT TOP 1 Id FROM dbo.USUARIOS WHERE Email = 'favaloro@clinica.com');
 IF @IdUsuarioFavaloro IS NOT NULL
    AND EXISTS (SELECT 1 FROM dbo.MEDICOS WHERE Matricula = 'MN-00001' AND IdUsuario IS NULL)
@@ -148,7 +144,6 @@ IF @IdMedFavaloro IS NOT NULL AND @IdEspCardio IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM dbo.MEDICOS_ESPECIALIDADES WHERE IdMedico = @IdMedFavaloro AND IdEspecialidad = @IdEspCardio)
     INSERT INTO dbo.MEDICOS_ESPECIALIDADES (IdMedico, IdEspecialidad) VALUES (@IdMedFavaloro, @IdEspCardio);
 
--- 4.1 Dr. Julián Romero (Mañana 08-14 -> Clínica Médica)
 DECLARE @IdUserManana INT = (SELECT TOP 1 Id FROM dbo.USUARIOS WHERE Email = 'medico.manana@clinica.com');
 DECLARE @IdMedManana  INT = (SELECT TOP 1 Id FROM dbo.MEDICOS WHERE Matricula = 'MN-90001');
 IF @IdMedManana IS NULL AND @IdManana IS NOT NULL
@@ -165,7 +160,6 @@ IF @IdMedManana IS NOT NULL AND @IdEspClinica IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM dbo.MEDICOS_ESPECIALIDADES WHERE IdMedico = @IdMedManana AND IdEspecialidad = @IdEspClinica)
     INSERT INTO dbo.MEDICOS_ESPECIALIDADES (IdMedico, IdEspecialidad) VALUES (@IdMedManana, @IdEspClinica);
 
--- 4.2 Dra. Sofía Méndez (Tarde 14-20 -> Cardiología)
 DECLARE @IdUserTarde INT = (SELECT TOP 1 Id FROM dbo.USUARIOS WHERE Email = 'medico.tarde@clinica.com');
 DECLARE @IdMedTarde  INT = (SELECT TOP 1 Id FROM dbo.MEDICOS WHERE Matricula = 'MN-90002');
 IF @IdMedTarde IS NULL AND @IdTarde IS NOT NULL
@@ -182,7 +176,6 @@ IF @IdMedTarde IS NOT NULL AND @IdEspCardio IS NOT NULL
    AND NOT EXISTS (SELECT 1 FROM dbo.MEDICOS_ESPECIALIDADES WHERE IdMedico = @IdMedTarde AND IdEspecialidad = @IdEspCardio)
     INSERT INTO dbo.MEDICOS_ESPECIALIDADES (IdMedico, IdEspecialidad) VALUES (@IdMedTarde, @IdEspCardio);
 
--- 4.3 Dr. Lucas Pereyra (Noche 18-22 -> Pediatría)
 DECLARE @IdUserNoche INT = (SELECT TOP 1 Id FROM dbo.USUARIOS WHERE Email = 'medico.noche@clinica.com');
 DECLARE @IdMedNoche  INT = (SELECT TOP 1 Id FROM dbo.MEDICOS WHERE Matricula = 'MN-90003');
 IF @IdMedNoche IS NULL AND @IdNoche IS NOT NULL
@@ -200,11 +193,6 @@ IF @IdMedNoche IS NOT NULL AND @IdEspPediatria IS NOT NULL
     INSERT INTO dbo.MEDICOS_ESPECIALIDADES (IdMedico, IdEspecialidad) VALUES (@IdMedNoche, @IdEspPediatria);
 GO
 
--- -----------------------------------------------------------------------------
--- 5. COBERTURA GARANTIZADA: AL MENOS 3 MÉDICOS ACTIVOS POR ESPECIALIDAD ACTIVA
---    Distribuidos en franjas horarias distintas (Mañana, Tarde, Noche, Intermedio)
---    para cubrir de 08:00 a 22:00 hs en cada especialidad del catálogo.
--- -----------------------------------------------------------------------------
 DECLARE @IdManana        INT = (SELECT TOP 1 Id FROM dbo.TURNOS_TRABAJO WHERE Nombre = 'Mañana'     AND Activo = 1 ORDER BY Id);
 DECLARE @IdIntermedio    INT = (SELECT TOP 1 Id FROM dbo.TURNOS_TRABAJO WHERE Nombre = 'Intermedio' AND Activo = 1 ORDER BY Id);
 DECLARE @IdTarde         INT = (SELECT TOP 1 Id FROM dbo.TURNOS_TRABAJO WHERE Nombre = 'Tarde'      AND Activo = 1 ORDER BY Id);
@@ -296,7 +284,6 @@ BEGIN
             FROM @Apellidos
             WHERE Idx = ((@IdEsp * 5 + @Slot * 7) % 23);
 
-            -- Elegir primero una franja horaria aún no cubierta para esta especialidad.
             SET @IdTurnoElegido = NULL;
             SELECT TOP 1 @IdTurnoElegido = F.IdTurnoTrabajo
             FROM @Franjas F
@@ -317,7 +304,6 @@ BEGIN
                 WHERE F.Orden = ((@Slot - 1) % 4) + 1;
             END
 
-            -- 1) Crear usuario del médico si no existe
             SET @IdUsuario = NULL;
             SELECT TOP 1 @IdUsuario = Id
             FROM dbo.USUARIOS
@@ -330,7 +316,6 @@ BEGIN
                 SET @IdUsuario = SCOPE_IDENTITY();
             END
 
-            -- 2) Crear médico si la matrícula no existe
             SET @IdMedico = NULL;
             SELECT TOP 1 @IdMedico = Id
             FROM dbo.MEDICOS
@@ -347,11 +332,9 @@ BEGIN
             END
             ELSE
             BEGIN
-                -- Si el médico existía pero estaba inactivo, se mantiene la idempotencia sin duplicar.
                 UPDATE dbo.MEDICOS SET Activo = 1 WHERE Id = @IdMedico AND Activo = 0;
             END
 
-            -- 3) Vincular médico con la especialidad si aún no existe el vínculo
             IF @IdMedico IS NOT NULL
                AND NOT EXISTS (
                    SELECT 1

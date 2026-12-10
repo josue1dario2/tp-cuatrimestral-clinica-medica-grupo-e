@@ -32,10 +32,6 @@ namespace negocio
 
                 return lista;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -44,7 +40,7 @@ namespace negocio
 
         public ObraSocial buscarPorId(int idObraSocial)
         {
-            if (idObraSocial <= 0)
+            if (!ValidacionNegocio.EsIdValido(idObraSocial))
                 return null;
 
             AccesoDatos datos = new AccesoDatos();
@@ -67,10 +63,6 @@ namespace negocio
 
                 return null;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -80,7 +72,7 @@ namespace negocio
         public List<PlanObraSocial> listarPlanesPorObraSocial(int idObraSocial)
         {
             List<PlanObraSocial> lista = new List<PlanObraSocial>();
-            if (idObraSocial <= 0)
+            if (!ValidacionNegocio.EsIdValido(idObraSocial))
                 return lista;
 
             AccesoDatos datos = new AccesoDatos();
@@ -104,10 +96,6 @@ namespace negocio
 
                 return lista;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -116,7 +104,7 @@ namespace negocio
 
         public PlanObraSocial buscarPlanPorId(int idPlan)
         {
-            if (idPlan <= 0)
+            if (!ValidacionNegocio.EsIdValido(idPlan))
                 return null;
 
             AccesoDatos datos = new AccesoDatos();
@@ -139,10 +127,6 @@ namespace negocio
 
                 return null;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -154,14 +138,10 @@ namespace negocio
             List<ObraSocial> lista = new List<ObraSocial>();
             AccesoDatos datos = new AccesoDatos();
 
-
             try
             {
-
                 datos.setearProcedimiento("StoredListarObrasSociales");
-
                 datos.setearParametro("@Texto", string.IsNullOrEmpty(texto) ? (object)DBNull.Value : texto.Trim());
-
                 datos.ejecutarLectura();
 
                 while (datos.Lector.Read())
@@ -173,30 +153,20 @@ namespace negocio
                     aux.Sigla = datos.Lector["Sigla"] == DBNull.Value ? null : datos.Lector["Sigla"].ToString().Trim();
                     aux.Activo = (bool)datos.Lector["Activo"];
                     lista.Add(aux);
-
                 }
 
                 return lista;
-
-            }
-            catch (Exception ex)
-            {
-
-                throw ex;
             }
             finally { datos.cerrarConexion(); }
-
         }
-
 
         public ObraSocial BuscarPorIDSP(int id)
         {
-            if (id <= 0)
+            if (!ValidacionNegocio.EsIdValido(id))
                 return null;
 
             ObraSocial obra = null;
             AccesoDatos datos = new AccesoDatos();
-
 
             try
             {
@@ -206,98 +176,54 @@ namespace negocio
 
                 if (datos.Lector.Read())
                 {
-
                     obra = new ObraSocial();
                     obra.IdObraSocial = (int)datos.Lector["IdObraSocial"];
                     obra.Nombre = datos.Lector["Nombre"].ToString();
-
                     obra.Sigla = datos.Lector["Sigla"] == DBNull.Value ? null : datos.Lector["Sigla"].ToString();
-
                     obra.Activo = (bool)datos.Lector["Activo"];
-
-
                 }
                 return obra;
-
-            }
-            catch (Exception ex)
-            {
-
-                throw ex;
             }
             finally
             {
                 datos.cerrarConexion();
-
-
             }
-
-
-
         }
-
 
         public void RegistrarSP(ObraSocial nueva)
         {
-            if (nueva == null)
-                throw new ArgumentNullException("nueva", "Los datos de la obra social son obligatorios.");
-
-            if (string.IsNullOrWhiteSpace(nueva.Nombre))
-                throw new ArgumentException("El nombre de la obra social es obligatorio.", "nueva");
+            ValidacionNegocio.RequerirNoNulo(nueva, "nueva", "Los datos de la obra social son obligatorios.");
+            ValidacionNegocio.RequerirTexto(nueva.Nombre, "nueva", "El nombre de la obra social es obligatorio.");
 
             AccesoDatos datos = new AccesoDatos();
 
             try
             {
                 datos.setearProcedimiento("StoredRegistrarObraSocial");
-
                 datos.setearParametro("@Nombre", nueva.Nombre);
-
                 datos.setearParametro("@Sigla", string.IsNullOrWhiteSpace(nueva.Sigla) ? (object)DBNull.Value : nueva.Sigla.Trim());
-
                 datos.ejecutarAccion();
-
-
-
-
-
-            }
-            catch (Exception)
-            {
-
-                throw;
             }
             finally
             {
                 datos.cerrarConexion();
-
-
             }
-
         }
 
         public void ModificarSP(ObraSocial modificada)
         {
-            if (modificada == null)
-                throw new ArgumentNullException("modificada", "Los datos de la obra social son obligatorios.");
-
-            if (modificada.IdObraSocial <= 0)
-                throw new ArgumentException("El identificador de la obra social debe ser mayor a cero.", "modificada");
-
-            if (string.IsNullOrWhiteSpace(modificada.Nombre))
-                throw new ArgumentException("El nombre de la obra social es obligatorio.", "modificada");
+            ValidacionNegocio.RequerirNoNulo(modificada, "modificada", "Los datos de la obra social son obligatorios.");
+            ValidacionNegocio.RequerirIdPositivo(modificada.IdObraSocial, "modificada", "El identificador de la obra social debe ser mayor a cero.");
+            ValidacionNegocio.RequerirTexto(modificada.Nombre, "modificada", "El nombre de la obra social es obligatorio.");
 
             AccesoDatos datos = new AccesoDatos();
 
             try
             {
                 datos.setearProcedimiento("StoredModificarObraSocial");
-
                 datos.setearParametro("@IdObraSocial", modificada.IdObraSocial);
                 datos.setearParametro("@Nombre", modificada.Nombre);
-
                 datos.setearParametro("@Sigla", string.IsNullOrWhiteSpace(modificada.Sigla) ? (object)DBNull.Value : modificada.Sigla.Trim());
-
                 datos.ejecutarAccion();
             }
             finally
@@ -308,8 +234,7 @@ namespace negocio
 
         public void ModificarEstadoSP(int id)
         {
-            if (id <= 0)
-                throw new ArgumentException("El identificador de la obra social debe ser mayor a cero.", "id");
+            ValidacionNegocio.RequerirIdPositivo(id, "id", "El identificador de la obra social debe ser mayor a cero.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -317,15 +242,12 @@ namespace negocio
             {
                 datos.setearProcedimiento("StoredModificarEstadoObraSocial");
                 datos.setearParametro("@IdObraSocial", id);
-
                 datos.ejecutarAccion();
             }
             finally
             {
                 datos.cerrarConexion();
             }
-
-
         }
 
 

@@ -137,10 +137,8 @@ namespace Clinica_Medica_Grupo_e
             {
                 LimpiarEstado();
 
-                object valorTurno = Session["idReprogTurno"];
-                Session.Remove("idReprogTurno");
-
-                if (!(valorTurno is int) || (int)valorTurno <= 0)
+                int idTurnoEntrada;
+                if (!WebHelper.ConsumirIdSesion(this, "idReprogTurno", out idTurnoEntrada))
                 {
                     MostrarNoDisponible("No se indicó qué turno reprogramar. Volvé al listado y elegí uno.");
                     return;
@@ -148,22 +146,13 @@ namespace Clinica_Medica_Grupo_e
 
                 try
                 {
-                    CargarDatosTurno((int)valorTurno);
+                    CargarDatosTurno(idTurnoEntrada);
                 }
                 catch (Exception ex)
                 {
                     MostrarNoDisponible("No se pudo cargar el turno: " + ex.Message);
                 }
             }
-        }
-
-        private Medico ObtenerMedicoLogueado()
-        {
-            Usuario usuario = Session["Usuario"] as Usuario;
-            if (usuario == null || usuario.TipoUsuario != TipoUsuario.Medico)
-                return null;
-
-            return new MedicoNegocio().buscarPorIdUsuario(usuario.Id);
         }
 
         private void ConfigurarNavegacionPorRol()
@@ -180,7 +169,7 @@ namespace Clinica_Medica_Grupo_e
             MedicoMaster master = Master as MedicoMaster;
             if (master != null)
             {
-                Medico medicoLogueado = ObtenerMedicoLogueado();
+                Medico medicoLogueado = Seguridad.ObtenerMedicoActual(this);
                 if (medicoLogueado != null)
                     master.MostrarMedico(medicoLogueado.NombreCompleto, medicoLogueado.EspecialidadesTexto);
             }
@@ -197,7 +186,7 @@ namespace Clinica_Medica_Grupo_e
 
             if (EsUsuarioMedico)
             {
-                Medico medicoLogueado = ObtenerMedicoLogueado();
+                Medico medicoLogueado = Seguridad.ObtenerMedicoActual(this);
                 if (medicoLogueado == null)
                 {
                     MostrarNoDisponible("Su usuario no tiene un médico asociado.");
@@ -649,7 +638,7 @@ namespace Clinica_Medica_Grupo_e
 
             if (EsUsuarioMedico)
             {
-                Medico medicoLogueado = ObtenerMedicoLogueado();
+                Medico medicoLogueado = Seguridad.ObtenerMedicoActual(this);
                 if (medicoLogueado == null || IdMedicoActual != medicoLogueado.Id)
                 {
                     MostrarNoDisponible("El turno seleccionado no pertenece a su agenda.");
@@ -690,8 +679,8 @@ namespace Clinica_Medica_Grupo_e
 
                     if (!EsUsuarioMedico)
                     {
-                        Session["MensajeTurnos"] = "Se reprogramó el turno #" + lblNumeroTurno.Text + " para el "
-                            + TextoFechaHora(FechaElegida.Value, HoraElegida.Value) + "." + avisoCorreo;
+                        WebHelper.GuardarMensajeFlash(this, "MensajeTurnos", "Se reprogramó el turno #" + lblNumeroTurno.Text + " para el "
+                            + TextoFechaHora(FechaElegida.Value, HoraElegida.Value) + "." + avisoCorreo);
                     }
 
                     Session.Remove("idReprogTurno");

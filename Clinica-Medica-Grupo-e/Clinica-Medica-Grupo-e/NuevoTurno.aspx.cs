@@ -15,6 +15,9 @@ namespace Clinica_Medica_Grupo_e
 
         protected void Page_Load(object sender, EventArgs e)
         {
+            if (!Seguridad.RequiereAdminORecep(this))
+                return;
+
             if (!IsPostBack)
             {
                 // El enlace "nuevo paciente" de esta página tiene que abrir FormularioPaciente como alta,
@@ -55,7 +58,7 @@ namespace Clinica_Medica_Grupo_e
         private void CargarPacientes()
         {
             PacienteNegocio negocio = new PacienteNegocio();
-            List<Paciente> lista = negocio.listar();
+            List<Paciente> lista = negocio.listar(true);
 
             ddlPaciente.Items.Clear();
             ddlPaciente.Items.Add(new ListItem("-- Seleccione un paciente --", "0"));
@@ -66,11 +69,12 @@ namespace Clinica_Medica_Grupo_e
                 ddlPaciente.Items.Add(new ListItem(texto, p.Id.ToString()));
             }
 
-            if (Request.QueryString["idPaciente"] != null)
+            int idPaciente;
+            if (WebHelper.TryObtenerIdQueryString(this, "idPaciente", out idPaciente))
             {
-                string idPac = Request.QueryString["idPaciente"];
-                if (ddlPaciente.Items.FindByValue(idPac) != null)
-                    ddlPaciente.SelectedValue = idPac;
+                string idPacTexto = idPaciente.ToString();
+                if (ddlPaciente.Items.FindByValue(idPacTexto) != null)
+                    ddlPaciente.SelectedValue = idPacTexto;
             }
         }
 

@@ -1,4 +1,4 @@
-﻿using dominio;
+using dominio;
 using negocio;
 using System;
 using System.Collections.Generic;
@@ -66,22 +66,10 @@ namespace Clinica_Medica_Grupo_e
 
         protected void Page_Load(object sender, EventArgs e)
         {
-            if (Session["Usuario"] == null)
-            {
-                Session["MensajeLogin"] = "Debés iniciar sesión para acceder al sistema.";
-                Response.Redirect("~/Login.aspx", false);
-                Context.ApplicationInstance.CompleteRequest();
+            if (!Seguridad.RequiereAdmin(this))
                 return;
-            }
 
-            Usuario usuario = (Usuario)Session["Usuario"];
-
-            if (usuario.TipoUsuario != TipoUsuario.Admin)
-            {
-                Response.Redirect("~/InicioAdmin.aspx", false);
-                Context.ApplicationInstance.CompleteRequest();
-                return;
-            }
+            Usuario usuario = Seguridad.UsuarioActual(this);
 
             pnlMensaje.Visible = false;
 

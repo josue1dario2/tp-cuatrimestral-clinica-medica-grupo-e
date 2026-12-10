@@ -48,35 +48,11 @@ namespace Clinica_Medica_Grupo_e
             }
         }
 
-        private int ObtenerIdMedico()
-        {
-            Usuario usuario = Session["Usuario"] as Usuario;
-            if (usuario == null) return 0;
-
-            Medico logueado = new MedicoNegocio().buscarPorIdUsuario(usuario.Id);
-            return logueado != null ? logueado.Id : 0;
-        }
-
-        //private int ObtenerIdMedico()
-        //{
-        //    // TODO login: cuando esté el inicio de sesión, descomentar estas dos líneas y borrar el resto del método.
-        //    // Medico logueado = Session["medicoLogueado"] as Medico;
-        //    //if (logueado != null) return logueado.Id;
-
-        //    int idMedico;
-        //    if (int.TryParse(Request.QueryString["idMedico"], out idMedico))
-        //        return idMedico;
-
-        //    // Respaldo para probar sin login: el primer médico activo.
-        //    List<Medico> activos = new MedicoNegocio().listar(true);
-        //    return activos.Count > 0 ? activos[0].Id : 0;
-        //}
-
         private void CargarPagina()
         {
             try
             {
-                int idMedico = ObtenerIdMedico();
+                int idMedico = Seguridad.ObtenerIdMedicoActual(this);
                 medico = new MedicoNegocio().buscarPorId(idMedico);
                 if (medico == null)
                 {

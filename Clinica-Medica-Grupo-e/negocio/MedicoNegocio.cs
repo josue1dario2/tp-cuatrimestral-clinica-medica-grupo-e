@@ -46,10 +46,6 @@ namespace negocio
                     lista.Add(medico);
                 }
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -65,7 +61,7 @@ namespace negocio
 
         public Medico buscarPorId(int id)
         {
-            if (id <= 0)
+            if (!ValidacionNegocio.EsIdValido(id))
                 return null;
 
             List<Medico> lista = listarConDetalle();
@@ -83,7 +79,7 @@ namespace negocio
         public List<Especialidad> listarEspecialidades(int idMedico)
         {
             List<Especialidad> lista = new List<Especialidad>();
-            if (idMedico <= 0)
+            if (!ValidacionNegocio.EsIdValido(idMedico))
                 return lista;
 
             AccesoDatos datos = new AccesoDatos();
@@ -104,10 +100,6 @@ namespace negocio
                 }
 
                 return lista;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {
@@ -132,10 +124,6 @@ namespace negocio
                 datos.setearParametro("@IdTurnoTrabajo", nuevo.TurnoTrabajo != null ? nuevo.TurnoTrabajo.Id : 1);
                 datos.setearParametro("@IdEspecialidad", idEspecialidad > 0 ? (object)idEspecialidad : DBNull.Value);
                 datos.ejecutarAccion();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {
@@ -162,10 +150,6 @@ namespace negocio
                 datos.setearParametro("@IdEspecialidad", idEspecialidad > 0 ? (object)idEspecialidad : DBNull.Value);
                 datos.ejecutarAccion();
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
@@ -174,8 +158,7 @@ namespace negocio
 
         public void eliminar(int id)
         {
-            if (id <= 0)
-                throw new ArgumentException("El identificador del médico debe ser mayor a cero.", "id");
+            ValidacionNegocio.RequerirIdPositivo(id, "id", "El identificador del médico debe ser mayor a cero.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -184,10 +167,6 @@ namespace negocio
                 datos.setearProcedimiento("storedEliminarMedico");
                 datos.setearParametro("@Id", id);
                 datos.ejecutarAccion();
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {
@@ -201,8 +180,6 @@ namespace negocio
             List<Medico> lista = new List<Medico>();
             try
             {
-
-
                 datos.setearProcedimiento("StoredBuscarMedicosSinUsuario");
                 datos.ejecutarLectura();
 
@@ -212,7 +189,6 @@ namespace negocio
                     medico.Id = (int)datos.Lector["Id"];
                     medico.Nombre = (string)datos.Lector["Nombre"];
                     medico.Apellido = (string)datos.Lector["Apellido"];
-                    medico.Email = (string)datos.Lector["Email"];
                     if (!(datos.Lector["Email"] is DBNull))
                         medico.Email = (string)datos.Lector["Email"];
 
@@ -220,23 +196,11 @@ namespace negocio
                 }
 
                 return lista;
-
-
-            }
-            catch (Exception ex)
-            {
-
-                throw ex;
             }
             finally
             {
                 datos.cerrarConexion();
             }
-
-
-
-
-
         }
 
         /// Médicos activos de una especialidad cuyo turno de trabajo también está activo.
@@ -244,7 +208,7 @@ namespace negocio
         public List<Medico> listarActivosPorEspecialidad(int idEspecialidad)
         {
             List<Medico> lista = new List<Medico>();
-            if (idEspecialidad <= 0)
+            if (!ValidacionNegocio.EsIdValido(idEspecialidad))
                 return lista;
 
             AccesoDatos datos = new AccesoDatos();
@@ -283,22 +247,16 @@ namespace negocio
 
                 return lista;
             }
-            catch (Exception ex)
-            {
-                throw ex;
-            }
             finally
             {
                 datos.cerrarConexion();
             }
         }
 
-
-
         // Médico asociado al usuario logueado (null si ese usuario no tiene médico).
         public Medico buscarPorIdUsuario(int idUsuario)
         {
-            if (idUsuario <= 0)
+            if (!ValidacionNegocio.EsIdValido(idUsuario))
                 return null;
 
             return listarConDetalle().Find(m => m.Usuario != null && m.Usuario.Id == idUsuario);
@@ -306,22 +264,16 @@ namespace negocio
 
         private void validarMedico(Medico medico, int idEspecialidad, bool requiereId)
         {
-            if (medico == null)
-                throw new ArgumentNullException("medico", "Los datos del médico son obligatorios.");
+            ValidacionNegocio.RequerirNoNulo(medico, "medico", "Los datos del médico son obligatorios.");
 
-            if (requiereId && medico.Id <= 0)
-                throw new ArgumentException("El identificador del médico debe ser mayor a cero.", "medico");
+            if (requiereId)
+                ValidacionNegocio.RequerirIdPositivo(medico.Id, "medico", "El identificador del médico debe ser mayor a cero.");
 
-            if (string.IsNullOrWhiteSpace(medico.Nombre))
-                throw new ArgumentException("El nombre del médico es obligatorio.", "medico");
+            ValidacionNegocio.RequerirTexto(medico.Nombre, "medico", "El nombre del médico es obligatorio.");
+            ValidacionNegocio.RequerirTexto(medico.Apellido, "medico", "El apellido del médico es obligatorio.");
+            ValidacionNegocio.RequerirTexto(medico.Matricula, "medico", "La matrícula del médico es obligatoria.");
 
-            if (string.IsNullOrWhiteSpace(medico.Apellido))
-                throw new ArgumentException("El apellido del médico es obligatorio.", "medico");
-
-            if (string.IsNullOrWhiteSpace(medico.Matricula))
-                throw new ArgumentException("La matrícula del médico es obligatoria.", "medico");
-
-            if (medico.TurnoTrabajo == null || medico.TurnoTrabajo.Id <= 0)
+            if (medico.TurnoTrabajo == null || !ValidacionNegocio.EsIdValido(medico.TurnoTrabajo.Id))
                 throw new ArgumentException("Debe indicar un turno de trabajo válido para el médico.", "medico");
 
             if (idEspecialidad < 0)

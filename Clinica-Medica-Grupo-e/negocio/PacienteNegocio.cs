@@ -35,25 +35,18 @@ namespace negocio
                 // Fallback por consulta SQL directa si el procedimiento almacenado no fue instalado
                 datos.cerrarConexion();
                 datos = new AccesoDatos();
-                try
+                datos.setearConsulta("SELECT Id, Dni, Nombre, Apellido, FechaNacimiento, Email, Telefono, Direccion, Activo FROM PACIENTES WHERE Activo = 1 ORDER BY Apellido, Nombre ASC");
+                datos.ejecutarLectura();
+
+                while (datos.Lector.Read())
                 {
-                    datos.setearConsulta("SELECT Id, Dni, Nombre, Apellido, FechaNacimiento, Email, Telefono, Direccion, Activo FROM PACIENTES WHERE Activo = 1 ORDER BY Apellido, Nombre ASC");
-                    datos.ejecutarLectura();
-
-                    while (datos.Lector.Read())
-                    {
-                        lista.Add(mapearPaciente(datos.Lector));
-                    }
-
-                    if (soloActivos)
-                        return lista.Where(p => p.Activo).ToList();
-
-                    return lista;
+                    lista.Add(mapearPaciente(datos.Lector));
                 }
-                catch (Exception ex)
-                {
-                    throw ex;
-                }
+
+                if (soloActivos)
+                    return lista.Where(p => p.Activo).ToList();
+
+                return lista;
             }
             finally
             {
@@ -63,7 +56,7 @@ namespace negocio
 
         public Paciente buscarPorId(int id)
         {
-            if (id <= 0)
+            if (!ValidacionNegocio.EsIdValido(id))
                 return null;
 
             List<Paciente> lista = listar();
@@ -85,10 +78,6 @@ namespace negocio
                 }
 
                 return null;
-            }
-            catch (Exception ex)
-            {
-                throw ex;
             }
             finally
             {
@@ -139,7 +128,7 @@ namespace negocio
                 }
                 else
                 {
-                    throw ex;
+                    throw;
                 }
             }
             finally
@@ -200,7 +189,7 @@ namespace negocio
                 }
                 else
                 {
-                    throw ex;
+                    throw;
                 }
             }
             finally
@@ -211,8 +200,7 @@ namespace negocio
 
         public void eliminar(int id)
         {
-            if (id <= 0)
-                throw new ArgumentException("El identificador del paciente debe ser mayor a cero.", "id");
+            ValidacionNegocio.RequerirIdPositivo(id, "id", "El identificador del paciente debe ser mayor a cero.");
 
             AccesoDatos datos = new AccesoDatos();
 
@@ -234,7 +222,7 @@ namespace negocio
                 }
                 else
                 {
-                    throw ex;
+                    throw;
                 }
             }
             finally
@@ -245,26 +233,19 @@ namespace negocio
 
         private void validarPaciente(Paciente paciente, bool requiereId)
         {
-            if (paciente == null)
-                throw new ArgumentNullException("paciente", "Los datos del paciente son obligatorios.");
+            ValidacionNegocio.RequerirNoNulo(paciente, "paciente", "Los datos del paciente son obligatorios.");
 
-            if (requiereId && paciente.Id <= 0)
-                throw new ArgumentException("El identificador del paciente debe ser mayor a cero.", "paciente");
+            if (requiereId)
+                ValidacionNegocio.RequerirIdPositivo(paciente.Id, "paciente", "El identificador del paciente debe ser mayor a cero.");
 
-            if (string.IsNullOrWhiteSpace(paciente.Nombre))
-                throw new ArgumentException("El nombre del paciente es obligatorio.", "paciente");
-
-            if (string.IsNullOrWhiteSpace(paciente.Apellido))
-                throw new ArgumentException("El apellido del paciente es obligatorio.", "paciente");
-
-            if (string.IsNullOrWhiteSpace(paciente.Dni))
-                throw new ArgumentException("El DNI del paciente es obligatorio.", "paciente");
+            ValidacionNegocio.RequerirTexto(paciente.Nombre, "paciente", "El nombre del paciente es obligatorio.");
+            ValidacionNegocio.RequerirTexto(paciente.Apellido, "paciente", "El apellido del paciente es obligatorio.");
+            ValidacionNegocio.RequerirTexto(paciente.Dni, "paciente", "El DNI del paciente es obligatorio.");
 
             if (paciente.FechaNacimiento == DateTime.MinValue || paciente.FechaNacimiento.Date > DateTime.Today)
                 throw new ArgumentException("La fecha de nacimiento del paciente no es válida.", "paciente");
 
-            if (string.IsNullOrWhiteSpace(paciente.Email))
-                throw new ArgumentException("El correo electrónico del paciente es obligatorio.", "paciente");
+            ValidacionNegocio.RequerirTexto(paciente.Email, "paciente", "El correo electrónico del paciente es obligatorio.");
         }
 
         private Paciente mapearPaciente(SqlDataReader lector)

@@ -23,7 +23,6 @@ document.addEventListener('DOMContentLoaded', function () {
     var lblModalTitulo = document.getElementById('lblModalTitulo');
     var lblModalTexto = document.getElementById('lblModalTexto');
 
-    // Los textos se arman con textContent (y no con innerHTML) porque el nombre del paciente lo cargó un usuario.
     function ponerTexto(elemento, antes, resaltado, despues) {
         elemento.textContent = '';
         elemento.appendChild(document.createTextNode(antes));
@@ -33,7 +32,6 @@ document.addEventListener('DOMContentLoaded', function () {
         elemento.appendChild(document.createTextNode(despues));
     }
 
-    // 1. Contador de caracteres
     function actualizarContador() {
         if (txtEvolucion && lblContador) lblContador.textContent = txtEvolucion.value.length;
     }
@@ -46,7 +44,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     actualizarContador();
 
-    // 2. Frases rápidas: se insertan donde está el cursor
     document.querySelectorAll('[data-snippet]').forEach(function (boton) {
         boton.addEventListener('click', function () {
             var texto = this.getAttribute('data-snippet');
@@ -62,7 +59,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // 3. Tarjetas de resolución (Cerrado / No asistió)
     function esCerrado() {
         return !rdoNoAsistio || !rdoNoAsistio.checked;
     }
@@ -93,21 +89,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (rdoCerrado) rdoCerrado.addEventListener('change', actualizarResolucion);
     if (rdoNoAsistio) rdoNoAsistio.addEventListener('change', actualizarResolucion);
-    // Toda la tarjeta elige la opción, no solo el círculo.
     if (pnlCerrado && rdoCerrado) pnlCerrado.addEventListener('click', function () { rdoCerrado.checked = true; actualizarResolucion(); });
     if (pnlNoAsistio && rdoNoAsistio) pnlNoAsistio.addEventListener('click', function () { rdoNoAsistio.checked = true; actualizarResolucion(); });
-    // Después de un PostBack con error, la opción elegida vuelve marcada: se sincroniza el estilo.
     actualizarResolucion();
 
-    // 4. Enter en un campo de texto de una línea no debe enviar el formulario
-    //    (el primer botón de envío es "Confirmar y guardar" del modal).
     formulario.querySelectorAll('input[type="text"]').forEach(function (campo) {
         campo.addEventListener('keydown', function (e) {
             if (e.key === 'Enter') e.preventDefault();
         });
     });
 
-    // 5. Botón "Guardar atención y finalizar turno": valida y abre el modal de confirmación
     if (btnGuardarFinal && modalEl && window.bootstrap) {
         var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
 

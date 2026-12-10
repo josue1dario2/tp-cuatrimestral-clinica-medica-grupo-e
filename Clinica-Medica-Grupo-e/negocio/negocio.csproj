@@ -69,6 +69,7 @@
     <Compile Include="TurnoNegocio.cs" />
     <Compile Include="TurnoTrabajoNegocio.cs" />
     <Compile Include="UsuarioNegocio.cs" />
+    <Compile Include="ValidacionNegocio.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\dominio\dominio.csproj">

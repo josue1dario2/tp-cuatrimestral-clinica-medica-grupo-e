@@ -27,7 +27,7 @@ namespace Clinica_Medica_Grupo_e
                 lblBreadcrumbNumero.Text = "";
 
                 int idTurno;
-                if (!int.TryParse(Request.QueryString["id"], out idTurno) || idTurno <= 0)
+                if (!WebHelper.TryObtenerIdQueryString(this, "id", out idTurno))
                 {
                     MostrarNoDisponible("No se indicó qué turno cancelar. Volvé al listado y elegí uno.");
                     return;
@@ -141,8 +141,8 @@ namespace Clinica_Medica_Grupo_e
                 }
             }
 
-            Session["MensajeTurnos"] = "Se canceló el turno " + lblCodigo.Text + " de " + lblPaciente.Text
-                + ". El horario quedó libre en la agenda." + avisoCorreo;
+            WebHelper.GuardarMensajeFlash(this, "MensajeTurnos", "Se canceló el turno " + lblCodigo.Text + " de " + lblPaciente.Text
+                + ". El horario quedó libre en la agenda." + avisoCorreo);
             Seguridad.RedirigirSeguro(this, "~/Turnos.aspx");
         }
 
@@ -192,12 +192,6 @@ namespace Clinica_Medica_Grupo_e
                 case EstadoTurno.Cerrado: return "badge-estado-cerrado";
                 default: return "badge-estado-nuevo";
             }
-        }
-
-        private static string FormatearDni(string dni)
-        {
-            long numero;
-            return long.TryParse(dni, out numero) ? numero.ToString("#,0", Cultura) : dni;
         }
 
         private void enviarEmail(int idTurno, string motivoCancelacion)

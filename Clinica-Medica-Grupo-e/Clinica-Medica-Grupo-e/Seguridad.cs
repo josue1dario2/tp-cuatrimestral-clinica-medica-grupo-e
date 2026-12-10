@@ -4,6 +4,7 @@ using System.Linq;
 using System.Web;
 using System.Web.UI;
 using dominio;
+using negocio;
 
 namespace Clinica_Medica_Grupo_e
 {
@@ -21,6 +22,29 @@ namespace Clinica_Medica_Grupo_e
             return usuario != null && usuario.TipoUsuario == TipoUsuario.Admin;
         }
 
+        public static Usuario UsuarioActual(Page page)
+        {
+            if (page == null || page.Session == null)
+                return null;
+
+            return page.Session["Usuario"] as Usuario;
+        }
+
+        public static Medico ObtenerMedicoActual(Page page)
+        {
+            Usuario usuario = UsuarioActual(page);
+            if (usuario == null || usuario.TipoUsuario != TipoUsuario.Medico)
+                return null;
+
+            return new MedicoNegocio().buscarPorIdUsuario(usuario.Id);
+        }
+
+        public static int ObtenerIdMedicoActual(Page page)
+        {
+            Medico medico = ObtenerMedicoActual(page);
+            return medico != null ? medico.Id : 0;
+        }
+
         public static void RedirigirSeguro(Page page, string url)
         {
             if (page == null)
@@ -30,6 +54,17 @@ namespace Clinica_Medica_Grupo_e
             HttpContext contexto = page.Context ?? HttpContext.Current;
             if (contexto != null && contexto.ApplicationInstance != null)
                 contexto.ApplicationInstance.CompleteRequest();
+        }
+
+        public static void RedirigirAError(Page page, Exception ex)
+        {
+            if (page == null)
+                return;
+
+            if (page.Session != null)
+                page.Session["error"] = ex != null ? ex.ToString() : "Ocurrió un error inesperado.";
+
+            RedirigirSeguro(page, "~/Error.aspx");
         }
 
         public static bool RequiereSesion(Page page)

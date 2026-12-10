@@ -1,4 +1,4 @@
-﻿<%@ Page Title="" Language="C#" MasterPageFile="~/AdminRecep.Master" AutoEventWireup="true" CodeBehind="FormularioModificarUsuario.aspx.cs" Inherits="Clinica_Medica_Grupo_e.FormularioModificarUsuario" %>
+<%@ Page Title="" Language="C#" MasterPageFile="~/AdminRecep.Master" AutoEventWireup="true" CodeBehind="FormularioModificarUsuario.aspx.cs" Inherits="Clinica_Medica_Grupo_e.FormularioModificarUsuario" %>
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
@@ -47,9 +47,6 @@
                     <div class="d-flex align-items-center gap-2 pt-2 border-top">
                         <asp:Button ID="btnAceptar" runat="server" Text="Aceptar" CssClass="btn btn-teal px-4 fw-semibold shadow-sm" OnClick="btnAceptar_Click"/>
                         <a href="GestionUsuariosAdmin.aspx" class="btn btn-light border px-4 text-secondary">Cancelar</a>
-                        <% if (Request.QueryString["id"] != null) { %>
-                  
-                        <% } %>
                     </div>
 
                    <div class="alert alert-warning border mt-4 p-3 rounded">

@@ -1,4 +1,4 @@
-﻿using dominio;
+using dominio;
 using negocio;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,15 @@ namespace Clinica_Medica_Grupo_e
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
+            if (!IsPostBack)
+            {
+                string mensaje = WebHelper.ConsumirMensajeFlash(this, "MensajeLogin");
+                if (!string.IsNullOrWhiteSpace(mensaje))
+                {
+                    pnlError.Visible = true;
+                    lblError.Text = mensaje;
+                }
+            }
         }
 
         protected void btnIngresar_Click(object sender, EventArgs e)

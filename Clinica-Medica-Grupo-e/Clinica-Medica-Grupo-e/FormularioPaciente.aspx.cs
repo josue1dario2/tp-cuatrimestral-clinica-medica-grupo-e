@@ -33,10 +33,8 @@ namespace Clinica_Medica_Grupo_e
 
             if (!IsPostBack)
             {
-                object idSesion = Session["FormularioPaciente_Id"];
-                Session.Remove("FormularioPaciente_Id");
-
-                IdPaciente = (idSesion is int && (int)idSesion > 0) ? (int)idSesion : 0;
+                int idSesion;
+                IdPaciente = WebHelper.ConsumirIdSesion(this, "FormularioPaciente_Id", out idSesion) ? idSesion : 0;
                 ConfirmaEliminacion = false;
 
                 if (EsModificacion)
@@ -66,8 +64,7 @@ namespace Clinica_Medica_Grupo_e
                     }
                     catch (Exception ex)
                     {
-                        Session.Add("error", ex.ToString());
-                        Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                        Seguridad.RedirigirAError(this, ex);
                         return;
                     }
                 }
@@ -153,8 +150,7 @@ namespace Clinica_Medica_Grupo_e
                     return;
                 }
 
-                Session.Add("error", ex.ToString());
-                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                Seguridad.RedirigirAError(this, ex);
             }
         }
 
@@ -193,8 +189,7 @@ namespace Clinica_Medica_Grupo_e
             }
             catch (Exception ex)
             {
-                Session.Add("error", ex.ToString());
-                Seguridad.RedirigirSeguro(this, "~/Error.aspx");
+                Seguridad.RedirigirAError(this, ex);
             }
         }
 

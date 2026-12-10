@@ -11,24 +11,8 @@ namespace Clinica_Medica_Grupo_e
     {
         protected void Page_Load(object sender, EventArgs e)
         {
-
-            if (Session["Usuario"] == null)
-            {
-                Session["MensajeLogin"] = "Debés iniciar sesión para acceder al sistema.";
-                Response.Redirect("~/Login.aspx", false);
-                Context.ApplicationInstance.CompleteRequest();
+            if (!Seguridad.RequiereAdmin(this))
                 return;
-            }
-
-            Usuario usuario = (Usuario)Session["Usuario"];
-
-            if (usuario.TipoUsuario != TipoUsuario.Admin)
-            {
-                Response.Redirect("~/InicioAdmin.aspx", false);
-                Context.ApplicationInstance.CompleteRequest();
-                return;
-            }
-
 
             if (!IsPostBack)
             {
@@ -87,12 +71,6 @@ namespace Clinica_Medica_Grupo_e
                 Session.Add("error", ex.ToString());
                 Response.Redirect("Error.aspx", false);
             }
-        }
-
-        protected void txtFiltro_TextChanged(object sender, EventArgs e)
-        {
-            dgvEspecialidades.PageIndex = 0;
-            aplicarFiltro();
         }
 
         protected void btnBuscar_Click(object sender, EventArgs e)
