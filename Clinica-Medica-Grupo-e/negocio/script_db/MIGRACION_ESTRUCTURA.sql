@@ -644,5 +644,59 @@ BEGIN
 END
 GO
 
+-- =============================================================================
+-- 7. COBERTURA MEDICA EN PACIENTES (IdObraSocial, IdPlan, NumeroAfiliado)
+-- =============================================================================
+IF COL_LENGTH('dbo.PACIENTES', 'IdObraSocial') IS NULL
+    ALTER TABLE dbo.PACIENTES ADD [IdObraSocial] [int] NULL;
+GO
+
+IF COL_LENGTH('dbo.PACIENTES', 'IdPlan') IS NULL
+    ALTER TABLE dbo.PACIENTES ADD [IdPlan] [int] NULL;
+GO
+
+IF COL_LENGTH('dbo.PACIENTES', 'NumeroAfiliado') IS NULL
+    ALTER TABLE dbo.PACIENTES ADD [NumeroAfiliado] [varchar](50) NULL;
+GO
+
+IF OBJECT_ID('dbo.FK_PACIENTES_OBRASSOCIALES', 'F') IS NULL
+   AND OBJECT_ID('dbo.ObrasSociales', 'U') IS NOT NULL
+BEGIN
+    ALTER TABLE dbo.PACIENTES
+        ADD CONSTRAINT [FK_PACIENTES_OBRASSOCIALES]
+        FOREIGN KEY ([IdObraSocial]) REFERENCES dbo.ObrasSociales([IdObraSocial]);
+END
+GO
+
+IF OBJECT_ID('dbo.FK_PACIENTES_PLANES', 'F') IS NULL
+   AND OBJECT_ID('dbo.PlanesObraSocial', 'U') IS NOT NULL
+BEGIN
+    ALTER TABLE dbo.PACIENTES
+        ADD CONSTRAINT [FK_PACIENTES_PLANES]
+        FOREIGN KEY ([IdPlan]) REFERENCES dbo.PlanesObraSocial([IdPlan]);
+END
+GO
+
+-- Migrar cobertura historica desde el ultimo turno registrado si el paciente aun no la tiene cargada.
+IF COL_LENGTH('dbo.TURNOS', 'IdObraSocial') IS NOT NULL
+BEGIN
+    UPDATE P
+    SET P.IdObraSocial = Ultimo.IdObraSocial,
+        P.IdPlan = Ultimo.IdPlan,
+        P.NumeroAfiliado = Ultimo.NumeroAfiliado
+    FROM dbo.PACIENTES P
+    CROSS APPLY (
+        SELECT TOP 1 T.IdObraSocial, T.IdPlan, T.NumeroAfiliado
+        FROM dbo.TURNOS T
+        INNER JOIN dbo.ObrasSociales OS ON OS.IdObraSocial = T.IdObraSocial
+        WHERE T.IdPaciente = P.Id
+          AND T.IdObraSocial IS NOT NULL
+          AND ISNULL(OS.Sigla, '') <> 'PARTICULAR'
+        ORDER BY T.Fecha DESC, T.Id DESC
+    ) Ultimo
+    WHERE P.IdObraSocial IS NULL;
+END
+GO
+
 PRINT 'MIGRACION_ESTRUCTURA.sql aplicado correctamente.'
 GO

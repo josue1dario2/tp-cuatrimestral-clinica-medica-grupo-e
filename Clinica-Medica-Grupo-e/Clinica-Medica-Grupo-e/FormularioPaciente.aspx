@@ -52,8 +52,34 @@
                         <asp:TextBox ID="txtDireccion" runat="server" CssClass="form-control" placeholder="Ej: San Martín 123" MaxLength="100"></asp:TextBox>
                     </div>
 
+                    <hr class="my-4" />
+                    <h6 class="fw-semibold text-dark mb-3">Cobertura Médica</h6>
+
+                    <asp:UpdatePanel ID="updCobertura" runat="server" UpdateMode="Conditional">
+                        <ContentTemplate>
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label for="ddlObraSocial" class="form-label fw-semibold fs-14 text-dark">Obra Social / Prepaga</label>
+                                    <asp:DropDownList ID="ddlObraSocial" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlObraSocial_SelectedIndexChanged"></asp:DropDownList>
+                                    <div class="form-text">Seleccione &ldquo;Particular&rdquo; si el paciente no posee obra social.</div>
+                                </div>
+                            </div>
+
+                            <asp:Panel ID="pnlPlanYAfiliado" runat="server" Visible="false" CssClass="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label for="ddlPlan" class="form-label fw-semibold fs-14 text-dark">Plan <span class="text-danger">*</span></label>
+                                    <asp:DropDownList ID="ddlPlan" runat="server" CssClass="form-select"></asp:DropDownList>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="txtNumeroAfiliado" class="form-label fw-semibold fs-14 text-dark">Número de Afiliado <span class="text-danger">*</span></label>
+                                    <asp:TextBox ID="txtNumeroAfiliado" runat="server" CssClass="form-control" placeholder="Ej: 40-35111222-01" MaxLength="50"></asp:TextBox>
+                                </div>
+                            </asp:Panel>
+                        </ContentTemplate>
+                    </asp:UpdatePanel>
+
                     <div class="d-flex align-items-center gap-2 pt-2 border-top">
-                        <asp:Button ID="btnAceptar" runat="server" Text="Aceptar" CssClass="btn btn-teal px-4 fw-semibold shadow-sm" OnClick="btnAceptar_Click" />
+                        <asp:Button ID="btnAceptar" runat="server" Text="Aceptar" CssClass="btn btn-teal px-4 fw-semibold shadow-sm" OnClientClick="if (this.dataset.submitting === '1') return false; this.dataset.submitting = '1';" OnClick="btnAceptar_Click" />
                         <a href="Pacientes.aspx" class="btn btn-light border px-4 text-secondary">Cancelar</a>
                         <% if (EsModificacion) { %>
                         <asp:Button ID="btnEliminar" runat="server" Text="Eliminar" CssClass="btn btn-danger ms-auto px-3" OnClick="btnEliminar_Click" />

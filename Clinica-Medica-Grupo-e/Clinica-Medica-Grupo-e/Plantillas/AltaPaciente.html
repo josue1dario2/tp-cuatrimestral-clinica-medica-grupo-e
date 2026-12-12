@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <!--
     PLANTILLA DE CORREO: notificación al paciente (alta, modificación o baja del registro).
     El paciente no tiene usuario en el sistema: este correo no lleva nombre de usuario ni contraseña.
@@ -24,9 +24,13 @@
       {{EMAIL}}
       {{TELEFONO}}           Si no lo cargaron, conviene reemplazarlo por "No informado"
       {{DIRECCION}}          Si no la cargaron, conviene reemplazarla por "No informada"
+      {{OBRA_SOCIAL}}        Ej.: "OSDE" o "Particular"
+      {{PLAN}}               Ej.: "310" (solo si tiene obra social)
+      {{NUMERO_AFILIADO}}    Ej.: "40-35111222-01" (solo si tiene obra social)
 
     BLOQUES OPCIONALES (se quitan con QuitarBloque(html, "X")):
       DATOS        Pedido de revisión + tabla de datos. Quitarlo en la baja.
+      PLAN_AFILIADO Filas de Plan y N° de afiliado. Quitarlo si el paciente es Particular.
       AVISO_DATOS  Aviso "¿Algún dato es incorrecto...?". Quitarlo en la baja.
       AVISO_BAJA   Aviso "¿Usted no solicitó la baja?". Quitarlo en el alta y en la modificación.
 -->
@@ -108,9 +112,23 @@
                                     <td style="padding: 10px 16px; border-bottom: 1px solid #e5eeff; font-size: 14px; font-weight: bold; color: #0b1c30;">{{TELEFONO}}</td>
                                 </tr>
                                 <tr>
-                                    <td width="40%" style="padding: 10px 16px; font-size: 13px; color: #4d5f7b;">Dirección</td>
-                                    <td style="padding: 10px 16px; font-size: 14px; font-weight: bold; color: #0b1c30;">{{DIRECCION}}</td>
+                                    <td width="40%" style="padding: 10px 16px; border-bottom: 1px solid #e5eeff; font-size: 13px; color: #4d5f7b;">Dirección</td>
+                                    <td style="padding: 10px 16px; border-bottom: 1px solid #e5eeff; font-size: 14px; font-weight: bold; color: #0b1c30;">{{DIRECCION}}</td>
                                 </tr>
+                                <tr>
+                                    <td width="40%" style="padding: 10px 16px; border-bottom: 1px solid #e5eeff; font-size: 13px; color: #4d5f7b;">Obra Social</td>
+                                    <td style="padding: 10px 16px; border-bottom: 1px solid #e5eeff; font-size: 14px; font-weight: bold; color: #0b1c30;">{{OBRA_SOCIAL}}</td>
+                                </tr>
+                                <!--INICIO_PLAN_AFILIADO-->
+                                <tr>
+                                    <td width="40%" style="padding: 10px 16px; border-bottom: 1px solid #e5eeff; font-size: 13px; color: #4d5f7b;">Plan</td>
+                                    <td style="padding: 10px 16px; border-bottom: 1px solid #e5eeff; font-size: 14px; font-weight: bold; color: #0b1c30;">{{PLAN}}</td>
+                                </tr>
+                                <tr>
+                                    <td width="40%" style="padding: 10px 16px; font-size: 13px; color: #4d5f7b;">N° de afiliado</td>
+                                    <td style="padding: 10px 16px; font-size: 14px; font-weight: bold; color: #0b1c30;">{{NUMERO_AFILIADO}}</td>
+                                </tr>
+                                <!--FIN_PLAN_AFILIADO-->
                             </table>
                         </td>
                     </tr>

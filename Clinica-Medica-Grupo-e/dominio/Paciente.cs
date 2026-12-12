@@ -16,7 +16,26 @@ namespace dominio
         public string Email { get; set; }
         public string Telefono { get; set; }
         public string Direccion { get; set; }
+        public ObraSocial ObraSocial { get; set; }
+        public PlanObraSocial Plan { get; set; }
+        public string NumeroAfiliado { get; set; }
         public bool Activo { get; set; }
+
+        public string CoberturaTexto
+        {
+            get
+            {
+                if (ObraSocial == null || string.IsNullOrWhiteSpace(ObraSocial.Nombre) ||
+                    string.Equals(ObraSocial.Sigla, "PARTICULAR", StringComparison.OrdinalIgnoreCase))
+                    return "Particular";
+
+                if (Plan != null && !string.IsNullOrWhiteSpace(Plan.NombrePlan) &&
+                    !string.Equals(Plan.NombrePlan, ObraSocial.Nombre, StringComparison.OrdinalIgnoreCase))
+                    return ObraSocial.Nombre + " - " + Plan.NombrePlan;
+
+                return ObraSocial.Nombre;
+            }
+        }
 
         public string NombreCompleto
         {

@@ -39,7 +39,6 @@ namespace Clinica_Medica_Grupo_e
         {
             OcultarAlertas();
             CargarPacientes();
-            CargarObrasSociales();
             CargarEspecialidades();
             CargarMedicos();
 
@@ -75,79 +74,6 @@ namespace Clinica_Medica_Grupo_e
                 string idPacTexto = idPaciente.ToString();
                 if (ddlPaciente.Items.FindByValue(idPacTexto) != null)
                     ddlPaciente.SelectedValue = idPacTexto;
-            }
-        }
-
-        private void CargarObrasSociales()
-        {
-            ObraSocialNegocio negocio = new ObraSocialNegocio();
-            List<ObraSocial> lista = negocio.listar();
-
-            ddlObraSocial.Items.Clear();
-            ddlObraSocial.Items.Add(new ListItem("-- Seleccione Obra Social / Prepaga --", "0"));
-
-            foreach (var os in lista)
-            {
-                string texto = !string.IsNullOrEmpty(os.Sigla) && os.Sigla != os.Nombre
-                    ? string.Format("{0} ({1})", os.Nombre, os.Sigla)
-                    : os.Nombre;
-
-                ddlObraSocial.Items.Add(new ListItem(texto, os.IdObraSocial.ToString()));
-            }
-
-            if (ddlObraSocial.Items.FindByValue("1") != null)
-            {
-                ddlObraSocial.SelectedValue = "1";
-                CargarPlanesPorObraSocial(1);
-            }
-            else if (ddlObraSocial.Items.Count > 1)
-            {
-                ddlObraSocial.SelectedIndex = 1;
-                int id = int.Parse(ddlObraSocial.SelectedValue);
-                CargarPlanesPorObraSocial(id);
-            }
-        }
-
-        private void CargarPlanesPorObraSocial(int idObraSocial)
-        {
-            ddlPlan.Items.Clear();
-
-            if (idObraSocial <= 0)
-            {
-                ddlPlan.Items.Add(new ListItem("-- Seleccione una obra social primero --", "0"));
-                lblCantidadPlanes.Text = "";
-                return;
-            }
-
-            ObraSocialNegocio negocio = new ObraSocialNegocio();
-            List<PlanObraSocial> listaPlanes = negocio.listarPlanesPorObraSocial(idObraSocial);
-
-            if (listaPlanes.Count == 0)
-            {
-                ddlPlan.Items.Add(new ListItem("Plan Único / Estándar", "0"));
-                lblCantidadPlanes.Text = "Sin planes específicos";
-            }
-            else
-            {
-                foreach (var plan in listaPlanes)
-                {
-                    ddlPlan.Items.Add(new ListItem(plan.NombrePlan, plan.IdPlan.ToString()));
-                }
-
-                lblCantidadPlanes.Text = string.Format("{0} plan{1} disponible{1}", listaPlanes.Count, listaPlanes.Count > 1 ? "es" : "");
-                ddlPlan.SelectedIndex = 0;
-            }
-
-            if (idObraSocial == 1)
-            {
-                txtNumeroAfiliado.Text = "";
-                txtNumeroAfiliado.Enabled = false;
-                txtNumeroAfiliado.Attributes["placeholder"] = "No requerido (Particular)";
-            }
-            else
-            {
-                txtNumeroAfiliado.Enabled = true;
-                txtNumeroAfiliado.Attributes["placeholder"] = "Ej: 01-12345678-00";
             }
         }
 
@@ -300,21 +226,30 @@ namespace Clinica_Medica_Grupo_e
 
         private void ActualizarResumen()
         {
-            if (ddlPaciente.SelectedIndex > 0)
-                lblResumenPaciente.Text = ddlPaciente.SelectedItem.Text.Split('(')[0].Trim();
-            else
-                lblResumenPaciente.Text = "No seleccionado";
+            int idPaciente = 0;
+            int.TryParse(ddlPaciente.SelectedValue, out idPaciente);
 
-            if (ddlObraSocial.SelectedIndex > 0)
+            if (idPaciente > 0 && ddlPaciente.SelectedIndex > 0)
             {
-                string cob = ddlObraSocial.SelectedItem.Text;
-                if (ddlPlan.SelectedIndex >= 0 && ddlPlan.SelectedItem != null && ddlPlan.SelectedValue != "0")
-                    cob += " (" + ddlPlan.SelectedItem.Text + ")";
-                lblResumenCobertura.Text = cob;
+                lblResumenPaciente.Text = ddlPaciente.SelectedItem.Text.Split('(')[0].Trim();
+
+                Paciente paciente = new PacienteNegocio().buscarPorId(idPaciente);
+                string coberturaTexto = paciente != null ? paciente.CoberturaTexto : "Particular";
+                lblResumenCobertura.Text = coberturaTexto;
+
+                string detalleCobertura = "Cobertura registrada: " + coberturaTexto;
+                if (paciente != null && !string.IsNullOrWhiteSpace(paciente.NumeroAfiliado))
+                    detalleCobertura += " — Afiliado N° " + paciente.NumeroAfiliado;
+
+                lblCoberturaPacienteInfo.Text = detalleCobertura;
+                pnlCoberturaPaciente.Visible = true;
             }
             else
             {
-                lblResumenCobertura.Text = "No seleccionada";
+                lblResumenPaciente.Text = "No seleccionado";
+                lblResumenCobertura.Text = "--";
+                lblCoberturaPacienteInfo.Text = string.Empty;
+                pnlCoberturaPaciente.Visible = false;
             }
 
             if (ddlMedico.SelectedIndex > 0)
@@ -340,22 +275,6 @@ namespace Clinica_Medica_Grupo_e
         #endregion
 
         #region Eventos de Cambio (SelectedIndexChanged)
-
-        protected void ddlObraSocial_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            OcultarAlertas();
-            int idObraSocial = 0;
-            int.TryParse(ddlObraSocial.SelectedValue, out idObraSocial);
-
-            CargarPlanesPorObraSocial(idObraSocial);
-            ActualizarResumen();
-        }
-
-        protected void ddlPlan_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            OcultarAlertas();
-            ActualizarResumen();
-        }
 
         protected void ddlPaciente_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -437,18 +356,6 @@ namespace Clinica_Medica_Grupo_e
                     return;
                 }
 
-                int idObraSocial = 0;
-                int.TryParse(ddlObraSocial.SelectedValue, out idObraSocial);
-                if (idObraSocial <= 0)
-                {
-                    MostrarError("Por favor seleccione la obra social o prepaga (elija 'Particular' si no posee cobertura).");
-                    ddlObraSocial.Focus();
-                    return;
-                }
-
-                int idPlan = 0;
-                int.TryParse(ddlPlan.SelectedValue, out idPlan);
-
                 int idMedico = 0;
                 int.TryParse(ddlMedico.SelectedValue, out idMedico);
                 if (idMedico <= 0)
@@ -511,18 +418,23 @@ namespace Clinica_Medica_Grupo_e
                     return;
                 }
 
+                Paciente pacienteSeleccionado = new PacienteNegocio().buscarPorId(idPaciente);
+
                 Turno nuevoTurno = new Turno();
                 nuevoTurno.Fecha = fecha.Date;
                 nuevoTurno.Hora = hora;
                 nuevoTurno.Observaciones = txtObservaciones.Text.Trim();
                 nuevoTurno.Estado = EstadoTurno.Nuevo;
 
-                nuevoTurno.Paciente = new Paciente { Id = idPaciente };
+                nuevoTurno.Paciente = pacienteSeleccionado ?? new Paciente { Id = idPaciente };
                 nuevoTurno.Medico = new Medico { Id = idMedico };
                 nuevoTurno.Especialidad = new Especialidad { Id = idEspecialidad };
-                nuevoTurno.ObraSocial = new ObraSocial { IdObraSocial = idObraSocial };
-                nuevoTurno.Plan = new PlanObraSocial { IdPlan = idPlan };
-                nuevoTurno.NumeroAfiliado = txtNumeroAfiliado.Text.Trim();
+                if (pacienteSeleccionado != null)
+                {
+                    nuevoTurno.ObraSocial = pacienteSeleccionado.ObraSocial;
+                    nuevoTurno.Plan = pacienteSeleccionado.Plan;
+                    nuevoTurno.NumeroAfiliado = pacienteSeleccionado.NumeroAfiliado;
+                }
 
                 int idTurnoGenerado = turnoNegocio.agregar(nuevoTurno);
 

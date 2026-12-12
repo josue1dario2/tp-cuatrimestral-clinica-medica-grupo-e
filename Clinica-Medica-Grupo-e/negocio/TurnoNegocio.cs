@@ -151,10 +151,20 @@ namespace negocio
 
             ValidacionNegocio.RequerirRangoEntero(nuevo.Hora, 0, 23, "nuevo", "La hora del turno no es válida.");
 
+            if (nuevo.ObraSocial == null || nuevo.ObraSocial.IdObraSocial <= 0)
+            {
+                Paciente pacienteDb = new PacienteNegocio().buscarPorId(nuevo.Paciente.Id);
+                if (pacienteDb != null)
+                {
+                    nuevo.ObraSocial = pacienteDb.ObraSocial;
+                    nuevo.Plan = pacienteDb.Plan;
+                    nuevo.NumeroAfiliado = pacienteDb.NumeroAfiliado;
+                }
+            }
+
             AccesoDatos datos = new AccesoDatos();
             try
             {
-                // 1. Obtener siguiente número correlativo de turno
                 datos.setearConsulta("SELECT ISNULL(MAX(NumeroTurno), 1000) + 1 FROM TURNOS;");
                 datos.ejecutarLectura();
                 int proximoNumero = 1001;
@@ -162,7 +172,6 @@ namespace negocio
                     proximoNumero = Convert.ToInt32(datos.Lector[0]);
                 datos.cerrarConexion();
 
-                // 2. Insertar nuevo turno
                 datos = new AccesoDatos();
                 string consulta = @"
                     INSERT INTO TURNOS (NumeroTurno, Fecha, Hora, IdPaciente, IdMedico, IdEspecialidad, IdObraSocial, IdPlan, NumeroAfiliado, Observaciones, Estado)
@@ -212,8 +221,6 @@ namespace negocio
             }
         }
 
-        /// Cancela un turno Nuevo o Reprogramado y guarda el motivo en Observaciones.
-        /// Devuelve false si el turno no existe o ya no se puede cancelar.
         public bool cancelar(int id, string motivo)
         {
             if (!ValidacionNegocio.EsIdValido(id))
@@ -236,9 +243,6 @@ namespace negocio
             }
         }
 
-        /// Reprograma un turno con storedReprogramarTurno y devuelve su código:
-        /// 1 reprogramado, 0 el turno no se puede reprogramar, -1 horario ocupado,
-        /// -2 médico inválido, -3 fecha u hora inválida, -4 sin cambios.
         public int reprogramar(int id, int idMedico, DateTime fecha, int hora, string motivo)
         {
             if (!ValidacionNegocio.EsIdValido(id))
@@ -270,7 +274,6 @@ namespace negocio
             }
         }
 
-        /// Verifica si el médico ya tiene un turno reservado en esa fecha y horario.
         public bool existeTurno(int idMedico, DateTime fecha, int hora)
         {
             if (!ValidacionNegocio.EsIdValido(idMedico) || fecha == DateTime.MinValue || hora < 0 || hora > 23)
@@ -279,7 +282,6 @@ namespace negocio
             AccesoDatos datos = new AccesoDatos();
             try
             {
-                // Estado 3 es Cancelado; no bloquea el turno si fue cancelado
                 datos.setearConsulta("SELECT COUNT(1) FROM TURNOS WHERE IdMedico = @IdMedico AND Fecha = @Fecha AND Hora = @Hora AND Estado <> 3;");
                 datos.setearParametro("@IdMedico", idMedico);
                 datos.setearParametro("@Fecha", fecha.Date);
@@ -297,7 +299,6 @@ namespace negocio
             }
         }
 
-        /// Devuelve la lista de horas (ej: 8, 9, 10...) ya ocupadas para un médico en una fecha.
         public List<int> listarHorasOcupadas(int idMedico, DateTime fecha)
         {
             List<int> horas = new List<int>();
@@ -325,7 +326,6 @@ namespace negocio
             }
         }
 
-        /// Arma un Turno con la fila actual del lector (columnas de SELECT_TURNOS).
         private Turno armarTurno(AccesoDatos datos)
         {
             Turno turno = new Turno();
@@ -399,7 +399,6 @@ namespace negocio
         }
     }
 
-    /// Criterios de la búsqueda avanzada de turnos. Los que quedan en null / 0 / vacío no filtran.
     public class FiltroTurnos
     {
         public DateTime? Desde { get; set; }

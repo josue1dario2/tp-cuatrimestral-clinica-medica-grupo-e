@@ -376,10 +376,27 @@ CREATE OR ALTER PROCEDURE [dbo].[storedListarPacientes]
 AS
 BEGIN
     SET NOCOUNT ON;
-    SELECT Id, Nombre, Apellido, Dni, FechaNacimiento, Email, Telefono, Direccion, Activo
-    FROM PACIENTES
-    WHERE Activo = 1
-    ORDER BY Apellido, Nombre ASC;
+    SELECT
+        P.Id,
+        P.Nombre,
+        P.Apellido,
+        P.Dni,
+        P.FechaNacimiento,
+        P.Email,
+        P.Telefono,
+        P.Direccion,
+        P.IdObraSocial,
+        OS.Nombre AS ObraSocialNombre,
+        OS.Sigla AS ObraSocialSigla,
+        P.IdPlan,
+        PL.NombrePlan AS PlanNombre,
+        P.NumeroAfiliado,
+        P.Activo
+    FROM PACIENTES P
+    LEFT JOIN ObrasSociales OS ON OS.IdObraSocial = P.IdObraSocial
+    LEFT JOIN PlanesObraSocial PL ON PL.IdPlan = P.IdPlan
+    WHERE P.Activo = 1
+    ORDER BY P.Apellido, P.Nombre ASC;
 END
 GO
 
@@ -395,7 +412,10 @@ CREATE OR ALTER PROCEDURE [dbo].[storedAltaPaciente]
     @FechaNacimiento SMALLDATETIME,
     @Email VARCHAR(50),
     @Telefono VARCHAR(30) = NULL,
-    @Direccion VARCHAR(100) = NULL
+    @Direccion VARCHAR(100) = NULL,
+    @IdObraSocial INT = NULL,
+    @IdPlan INT = NULL,
+    @NumeroAfiliado VARCHAR(50) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -407,8 +427,8 @@ BEGIN
         RETURN;
     END
 
-    INSERT INTO PACIENTES (Nombre, Apellido, Dni, FechaNacimiento, Email, Telefono, Direccion, Activo)
-    VALUES (@Nombre, @Apellido, @Dni, @FechaNacimiento, @Email, @Telefono, @Direccion, 1);
+    INSERT INTO PACIENTES (Nombre, Apellido, Dni, FechaNacimiento, Email, Telefono, Direccion, IdObraSocial, IdPlan, NumeroAfiliado, Activo)
+    VALUES (@Nombre, @Apellido, @Dni, @FechaNacimiento, @Email, @Telefono, @Direccion, @IdObraSocial, @IdPlan, @NumeroAfiliado, 1);
 END
 GO
 
@@ -425,7 +445,10 @@ CREATE OR ALTER PROCEDURE [dbo].[storedModificarPaciente]
     @FechaNacimiento SMALLDATETIME,
     @Email VARCHAR(50),
     @Telefono VARCHAR(30) = NULL,
-    @Direccion VARCHAR(100) = NULL
+    @Direccion VARCHAR(100) = NULL,
+    @IdObraSocial INT = NULL,
+    @IdPlan INT = NULL,
+    @NumeroAfiliado VARCHAR(50) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -444,7 +467,10 @@ BEGIN
         FechaNacimiento = @FechaNacimiento,
         Email = @Email,
         Telefono = @Telefono,
-        Direccion = @Direccion
+        Direccion = @Direccion,
+        IdObraSocial = @IdObraSocial,
+        IdPlan = @IdPlan,
+        NumeroAfiliado = @NumeroAfiliado
     WHERE Id = @Id;
 END
 GO

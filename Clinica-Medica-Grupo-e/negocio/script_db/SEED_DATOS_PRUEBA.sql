@@ -361,3 +361,21 @@ BEGIN
     DEALLOCATE curEspecialidades;
 END
 GO
+
+-- Cobertura inicial consistente para el paciente de prueba Juan Pérez (si aún no tiene cobertura asignada).
+IF COL_LENGTH('dbo.PACIENTES', 'IdObraSocial') IS NOT NULL
+BEGIN
+    DECLARE @IdOsde INT = (SELECT TOP 1 IdObraSocial FROM dbo.ObrasSociales WHERE Sigla = 'OSDE' AND Activo = 1 ORDER BY IdObraSocial);
+    DECLARE @IdPlanOsde310 INT = (SELECT TOP 1 IdPlan FROM dbo.PlanesObraSocial WHERE IdObraSocial = @IdOsde AND NombrePlan LIKE '%310%' AND Activo = 1 ORDER BY IdPlan);
+
+    IF @IdOsde IS NOT NULL AND @IdPlanOsde310 IS NOT NULL
+    BEGIN
+        UPDATE dbo.PACIENTES
+        SET IdObraSocial = @IdOsde,
+            IdPlan = @IdPlanOsde310,
+            NumeroAfiliado = '40-35111222-01'
+        WHERE Dni = '35111222'
+          AND IdObraSocial IS NULL;
+    END
+END
+GO

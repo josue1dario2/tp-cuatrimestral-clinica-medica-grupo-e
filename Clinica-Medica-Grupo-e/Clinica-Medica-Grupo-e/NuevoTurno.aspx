@@ -50,7 +50,7 @@
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
             <div>
                 <h1 class="page-title mb-1" style="font-size: 24px; font-weight: 700; color: var(--cl-text-main);">Agendar Nuevo Turno</h1>
-                <p class="text-secondary small mb-0">Seleccione el paciente, la cobertura médica (obra social y plan) y el profesional para programar la cita.</p>
+                <p class="text-secondary small mb-0">Seleccione el paciente, el profesional médico y el horario disponible para programar la cita.</p>
             </div>
             <a href="Turnos.aspx" class="btn btn-light border d-flex align-items-center gap-1 px-3 py-2 text-secondary" style="font-size: 13.5px;">
                 <span class="material-symbols-outlined" style="font-size: 18px;">arrow_back</span>
@@ -87,52 +87,18 @@
                                 </a>
                             </div>
                         </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <div class="section-title">
-                            <span class="material-symbols-outlined" style="font-size: 18px;">health_and_safety</span>
-                            <span>2. Cobertura Médica</span>
-                        </div>
-                        <div class="row g-3">
-                            <div class="col-12 col-md-5">
-                                <label for="<%= ddlObraSocial.ClientID %>" class="form-label fw-semibold" style="font-size: 13.5px;">
-                                    Obra Social / Prepaga <span class="text-danger">*</span>
-                                </label>
-                                <asp:DropDownList ID="ddlObraSocial" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlObraSocial_SelectedIndexChanged">
-                                </asp:DropDownList>
-                                <span class="text-muted d-block mt-1" style="font-size: 11.5px;">
-                                    Al elegir la obra social se cargarán sus planes correspondientes.
-                                </span>
+                        <asp:Panel ID="pnlCoberturaPaciente" runat="server" Visible="false" CssClass="mt-2">
+                            <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded bg-light border text-secondary" style="font-size: 12.5px;">
+                                <span class="material-symbols-outlined" style="font-size: 16px; color: var(--cl-primary);">health_and_safety</span>
+                                <asp:Label ID="lblCoberturaPacienteInfo" runat="server" Text=""></asp:Label>
                             </div>
-
-                            <div class="col-12 col-md-4">
-                                <label for="<%= ddlPlan.ClientID %>" class="form-label fw-semibold" style="font-size: 13.5px;">
-                                    Plan de Cobertura <span class="text-danger">*</span>
-                                </label>
-                                <asp:DropDownList ID="ddlPlan" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlPlan_SelectedIndexChanged">
-                                </asp:DropDownList>
-                                <span class="text-muted d-block mt-1" style="font-size: 11.5px;">
-                                    <asp:Label ID="lblCantidadPlanes" runat="server" Text=""></asp:Label>
-                                </span>
-                            </div>
-
-                            <div class="col-12 col-md-3">
-                                <label for="<%= txtNumeroAfiliado.ClientID %>" class="form-label fw-semibold" style="font-size: 13.5px;">
-                                    N° de Afiliado
-                                </label>
-                                <asp:TextBox ID="txtNumeroAfiliado" runat="server" CssClass="form-control" placeholder="Ej: 01-12345678-00" MaxLength="50"></asp:TextBox>
-                                <span class="text-muted d-block mt-1" style="font-size: 11.5px;">
-                                    Opcional si es Particular.
-                                </span>
-                            </div>
-                        </div>
+                        </asp:Panel>
                     </div>
 
                     <div class="mb-4">
                         <div class="section-title">
                             <span class="material-symbols-outlined" style="font-size: 18px;">stethoscope</span>
-                            <span>3. Profesional Médico &amp; Especialidad</span>
+                            <span>2. Profesional Médico &amp; Especialidad</span>
                         </div>
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
@@ -162,7 +128,7 @@
                     <div class="mb-4">
                         <div class="section-title">
                             <span class="material-symbols-outlined" style="font-size: 18px;">schedule</span>
-                            <span>4. Fecha &amp; Horario</span>
+                            <span>3. Fecha &amp; Horario</span>
                         </div>
                         <div class="row g-3">
                             <div class="col-12 col-md-6">
@@ -191,7 +157,7 @@
                     <div class="mb-4">
                         <div class="section-title">
                             <span class="material-symbols-outlined" style="font-size: 18px;">notes</span>
-                            <span>5. Motivo de Consulta</span>
+                            <span>4. Motivo de Consulta</span>
                         </div>
                         <div>
                             <label for="<%= txtObservaciones.ClientID %>" class="form-label fw-semibold" style="font-size: 13.5px;">

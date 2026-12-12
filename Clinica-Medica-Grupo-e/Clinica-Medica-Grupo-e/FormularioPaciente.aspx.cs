@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Web.UI;
+using System.Web.UI.WebControls;
 using dominio;
 using negocio;
 
@@ -37,6 +39,8 @@ namespace Clinica_Medica_Grupo_e
                 IdPaciente = WebHelper.ConsumirIdSesion(this, "FormularioPaciente_Id", out idSesion) ? idSesion : 0;
                 ConfirmaEliminacion = false;
 
+                CargarObrasSociales();
+
                 if (EsModificacion)
                 {
                     lblTitulo.Text = "Modificar Paciente";
@@ -54,6 +58,8 @@ namespace Clinica_Medica_Grupo_e
                             txtEmail.Text = seleccionado.Email ?? string.Empty;
                             txtTelefono.Text = seleccionado.Telefono ?? string.Empty;
                             txtDireccion.Text = seleccionado.Direccion ?? string.Empty;
+
+                            PrecargarCobertura(seleccionado);
                         }
                         else
                         {
@@ -71,6 +77,7 @@ namespace Clinica_Medica_Grupo_e
                 else
                 {
                     lblTitulo.Text = "Nuevo Paciente";
+                    ActualizarVisibilidadCobertura(ObtenerIdObraSocialSeleccionada());
                 }
             }
         }
@@ -114,7 +121,33 @@ namespace Clinica_Medica_Grupo_e
                 return;
             }
 
+            int idObraSocial = ObtenerIdObraSocialSeleccionada();
+            bool esParticular = EsObraSocialParticular(idObraSocial);
+            int idPlan = 0;
+
+            if (!esParticular)
+            {
+                if (!int.TryParse(ddlPlan.SelectedValue, out idPlan) || idPlan <= 0)
+                {
+                    mostrarError("Debe seleccionar un plan para la obra social elegida.");
+                    return;
+                }
+
+                if (string.IsNullOrWhiteSpace(txtNumeroAfiliado.Text))
+                {
+                    mostrarError("El número de afiliado es obligatorio cuando el paciente tiene obra social.");
+                    return;
+                }
+            }
+
             PacienteNegocio negocio = new PacienteNegocio();
+
+            if (negocio.existeDni(txtDni.Text.Trim(), EsModificacion ? IdPaciente : 0))
+            {
+                mostrarError("El DNI \"" + txtDni.Text.Trim() + "\" ya se encuentra registrado en el sistema. Ingrese un DNI diferente.");
+                return;
+            }
+
             Paciente paciente = new Paciente();
 
             try
@@ -127,20 +160,54 @@ namespace Clinica_Medica_Grupo_e
                 paciente.Telefono = string.IsNullOrWhiteSpace(txtTelefono.Text) ? null : txtTelefono.Text.Trim();
                 paciente.Direccion = string.IsNullOrWhiteSpace(txtDireccion.Text) ? null : txtDireccion.Text.Trim();
 
+                if (esParticular)
+                {
+                    paciente.ObraSocial = null;
+                    paciente.Plan = null;
+                    paciente.NumeroAfiliado = null;
+                }
+                else
+                {
+                    paciente.ObraSocial = new ObraSocial
+                    {
+                        IdObraSocial = idObraSocial,
+                        Nombre = ddlObraSocial.SelectedItem != null ? ddlObraSocial.SelectedItem.Text : string.Empty
+                    };
+                    paciente.Plan = new PlanObraSocial
+                    {
+                        IdPlan = idPlan,
+                        IdObraSocial = idObraSocial,
+                        NombrePlan = ddlPlan.SelectedItem != null ? ddlPlan.SelectedItem.Text : string.Empty
+                    };
+                    paciente.NumeroAfiliado = txtNumeroAfiliado.Text.Trim();
+                }
+
+                bool guardadoExitoso = false;
                 if (EsModificacion)
                 {
                     paciente.Id = IdPaciente;
                     negocio.modificar(paciente);
-                    NotificarPaciente(paciente, MotivoNotificacionPaciente.Modificacion);
+                    guardadoExitoso = true;
                 }
                 else
                 {
                     negocio.agregar(paciente);
-                    NotificarPaciente(paciente, MotivoNotificacionPaciente.Alta);
+                    guardadoExitoso = true;
+                }
+
+                if (guardadoExitoso && !lblErrorValidacion.Visible)
+                {
+                    NotificarPaciente(paciente, EsModificacion
+                        ? MotivoNotificacionPaciente.Modificacion
+                        : MotivoNotificacionPaciente.Alta);
                 }
 
                 Session.Remove("FormularioPaciente_Id");
                 Seguridad.RedirigirSeguro(this, "~/Pacientes.aspx");
+            }
+            catch (ArgumentException ex)
+            {
+                mostrarError(ex.Message);
             }
             catch (Exception ex)
             {
@@ -152,6 +219,111 @@ namespace Clinica_Medica_Grupo_e
 
                 Seguridad.RedirigirAError(this, ex);
             }
+        }
+
+        protected void ddlObraSocial_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ActualizarVisibilidadCobertura(ObtenerIdObraSocialSeleccionada());
+        }
+
+        private void CargarObrasSociales()
+        {
+            ObraSocialNegocio obraNegocio = new ObraSocialNegocio();
+            List<ObraSocial> obras = obraNegocio.listar();
+
+            ddlObraSocial.DataSource = obras;
+            ddlObraSocial.DataTextField = "Nombre";
+            ddlObraSocial.DataValueField = "IdObraSocial";
+            ddlObraSocial.DataBind();
+
+            bool tieneParticular = obras.Exists(o =>
+                string.Equals(o.Sigla, "PARTICULAR", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(o.Nombre, "Particular", StringComparison.OrdinalIgnoreCase));
+
+            if (!tieneParticular)
+                ddlObraSocial.Items.Insert(0, new ListItem("Particular / Sin Obra Social", "0"));
+        }
+
+        private void PrecargarCobertura(Paciente paciente)
+        {
+            if (paciente == null || paciente.ObraSocial == null || paciente.ObraSocial.IdObraSocial <= 0)
+            {
+                SeleccionarParticular();
+                ActualizarVisibilidadCobertura(0);
+                return;
+            }
+
+            string idOsStr = paciente.ObraSocial.IdObraSocial.ToString();
+            if (ddlObraSocial.Items.FindByValue(idOsStr) == null)
+            {
+                string nombreOs = !string.IsNullOrWhiteSpace(paciente.ObraSocial.Nombre)
+                    ? paciente.ObraSocial.Nombre
+                    : "Obra Social #" + idOsStr;
+                ddlObraSocial.Items.Add(new ListItem(nombreOs, idOsStr));
+            }
+
+            ddlObraSocial.SelectedValue = idOsStr;
+
+            int idPlan = paciente.Plan != null ? paciente.Plan.IdPlan : 0;
+            ActualizarVisibilidadCobertura(paciente.ObraSocial.IdObraSocial, idPlan);
+
+            if (!EsObraSocialParticular(paciente.ObraSocial.IdObraSocial))
+                txtNumeroAfiliado.Text = paciente.NumeroAfiliado ?? string.Empty;
+        }
+
+        private void SeleccionarParticular()
+        {
+            if (ddlObraSocial.Items.Count > 0)
+                ddlObraSocial.SelectedIndex = 0;
+        }
+
+        private int ObtenerIdObraSocialSeleccionada()
+        {
+            int idObraSocial;
+            return int.TryParse(ddlObraSocial.SelectedValue, out idObraSocial) ? idObraSocial : 0;
+        }
+
+        private bool EsObraSocialParticular(int idObraSocial)
+        {
+            if (idObraSocial <= 0)
+                return true;
+
+            ObraSocialNegocio obraNegocio = new ObraSocialNegocio();
+            ObraSocial os = obraNegocio.buscarPorId(idObraSocial);
+            if (os == null)
+                return true;
+
+            return string.Equals(os.Sigla, "PARTICULAR", StringComparison.OrdinalIgnoreCase) ||
+                   string.Equals(os.Nombre, "Particular", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void ActualizarVisibilidadCobertura(int idObraSocial, int idPlanSeleccionado = 0)
+        {
+            if (EsObraSocialParticular(idObraSocial))
+            {
+                pnlPlanYAfiliado.Visible = false;
+                ddlPlan.Items.Clear();
+                txtNumeroAfiliado.Text = string.Empty;
+                return;
+            }
+
+            ObraSocialNegocio obraNegocio = new ObraSocialNegocio();
+            List<PlanObraSocial> planes = obraNegocio.listarPlanesPorObraSocial(idObraSocial);
+
+            ddlPlan.DataSource = planes;
+            ddlPlan.DataTextField = "NombrePlan";
+            ddlPlan.DataValueField = "IdPlan";
+            ddlPlan.DataBind();
+            ddlPlan.Items.Insert(0, new ListItem("-- Seleccione un plan --", "0"));
+
+            if (idPlanSeleccionado > 0)
+            {
+                string idPlanStr = idPlanSeleccionado.ToString();
+                if (ddlPlan.Items.FindByValue(idPlanStr) != null)
+                    ddlPlan.SelectedValue = idPlanStr;
+            }
+
+            pnlPlanYAfiliado.Visible = true;
         }
 
         private void mostrarError(string mensaje)

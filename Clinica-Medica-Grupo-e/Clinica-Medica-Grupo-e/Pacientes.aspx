@@ -70,6 +70,12 @@
                             </div>
                         </ItemTemplate>
                     </asp:TemplateField>
+                    <asp:TemplateField HeaderText="Cobertura">
+                        <ItemTemplate>
+                            <div class="small fw-medium"><%# Eval("CoberturaTexto") %></div>
+                            <%# !string.IsNullOrEmpty(Eval("NumeroAfiliado") as string) ? "<small class='text-muted'>Afil. " + System.Web.HttpUtility.HtmlEncode(Eval("NumeroAfiliado").ToString()) + "</small>" : "" %>
+                        </ItemTemplate>
+                    </asp:TemplateField>
                     <asp:BoundField HeaderText="Dirección" DataField="Direccion" NullDisplayText="-" />
                     <asp:CheckBoxField HeaderText="Activo" DataField="Activo" HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center" ItemStyle-Width="80px" />
                     <asp:TemplateField HeaderText="Acciones" HeaderStyle-CssClass="text-center" ItemStyle-CssClass="text-center" ItemStyle-Width="120px">

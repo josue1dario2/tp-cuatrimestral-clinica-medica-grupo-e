@@ -105,27 +105,7 @@ END
 GO
 
 -- -----------------------------------------------------------------------------
--- 6. TABLA: PACIENTES
--- -----------------------------------------------------------------------------
-IF OBJECT_ID('dbo.PACIENTES', 'U') IS NULL
-BEGIN
-    CREATE TABLE [dbo].[PACIENTES](
-        [Id] [int] IDENTITY(1,1) NOT NULL,
-        [Nombre] [varchar](50) NOT NULL,
-        [Apellido] [varchar](50) NOT NULL,
-        [Dni] [varchar](15) NOT NULL UNIQUE,
-        [FechaNacimiento] [smalldatetime] NOT NULL,
-        [Email] [varchar](50) NOT NULL,
-        [Telefono] [varchar](30) NULL,
-        [Direccion] [varchar](100) NULL,
-        [Activo] [bit] NOT NULL DEFAULT 1,
-        CONSTRAINT [PK_PACIENTES] PRIMARY KEY CLUSTERED ([Id] ASC)
-    );
-END
-GO
-
--- -----------------------------------------------------------------------------
--- 7. TABLA: ObrasSociales
+-- 6. TABLA: ObrasSociales
 -- -----------------------------------------------------------------------------
 IF OBJECT_ID('dbo.ObrasSociales', 'U') IS NULL
 BEGIN
@@ -140,7 +120,7 @@ END
 GO
 
 -- -----------------------------------------------------------------------------
--- 8. TABLA: PlanesObraSocial
+-- 7. TABLA: PlanesObraSocial
 -- -----------------------------------------------------------------------------
 IF OBJECT_ID('dbo.PlanesObraSocial', 'U') IS NULL
 BEGIN
@@ -151,6 +131,31 @@ BEGIN
         [Activo] [bit] NOT NULL DEFAULT 1,
         CONSTRAINT [PK_PlanesObraSocial] PRIMARY KEY CLUSTERED ([IdPlan] ASC),
         CONSTRAINT [FK_Planes_ObrasSociales] FOREIGN KEY([IdObraSocial]) REFERENCES [dbo].[ObrasSociales]([IdObraSocial])
+    );
+END
+GO
+
+-- -----------------------------------------------------------------------------
+-- 8. TABLA: PACIENTES
+-- -----------------------------------------------------------------------------
+IF OBJECT_ID('dbo.PACIENTES', 'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[PACIENTES](
+        [Id] [int] IDENTITY(1,1) NOT NULL,
+        [Nombre] [varchar](50) NOT NULL,
+        [Apellido] [varchar](50) NOT NULL,
+        [Dni] [varchar](15) NOT NULL UNIQUE,
+        [FechaNacimiento] [smalldatetime] NOT NULL,
+        [Email] [varchar](50) NOT NULL,
+        [Telefono] [varchar](30) NULL,
+        [Direccion] [varchar](100) NULL,
+        [IdObraSocial] [int] NULL,
+        [IdPlan] [int] NULL,
+        [NumeroAfiliado] [varchar](50) NULL,
+        [Activo] [bit] NOT NULL DEFAULT 1,
+        CONSTRAINT [PK_PACIENTES] PRIMARY KEY CLUSTERED ([Id] ASC),
+        CONSTRAINT [FK_PACIENTES_OBRASSOCIALES] FOREIGN KEY([IdObraSocial]) REFERENCES [dbo].[ObrasSociales]([IdObraSocial]),
+        CONSTRAINT [FK_PACIENTES_PLANES] FOREIGN KEY([IdPlan]) REFERENCES [dbo].[PlanesObraSocial]([IdPlan])
     );
 END
 GO

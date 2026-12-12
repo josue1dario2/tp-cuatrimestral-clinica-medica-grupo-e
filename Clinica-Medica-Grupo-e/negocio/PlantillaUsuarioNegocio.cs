@@ -43,6 +43,18 @@ namespace negocio
             return html.Remove(i, f + fin.Length - i);
         }
 
+        private bool TieneObraSocialNoParticular()
+        {
+            if (pacientePlantilla == null || pacientePlantilla.ObraSocial == null || pacientePlantilla.ObraSocial.IdObraSocial <= 0)
+                return false;
+
+            if (string.Equals(pacientePlantilla.ObraSocial.Sigla, "PARTICULAR", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(pacientePlantilla.ObraSocial.Nombre, "Particular", StringComparison.OrdinalIgnoreCase))
+                return false;
+
+            return true;
+        }
+
         private void preProcesamiento()
         {
             if (motivoPlantilla == MotivoNotificacionPaciente.Baja)
@@ -53,6 +65,8 @@ namespace negocio
             else
             {
                 plantillaCorreo = QuitarBloque(plantillaCorreo, "AVISO_BAJA");
+                if (!TieneObraSocialNoParticular())
+                    plantillaCorreo = QuitarBloque(plantillaCorreo, "PLAN_AFILIADO");
             }
         }
 
@@ -91,6 +105,40 @@ namespace negocio
             plantillaCorreo = plantillaCorreo.Replace("{{DIRECCION}}", ValorOpcional(pacientePlantilla.Direccion, "No informada"));
             plantillaCorreo = plantillaCorreo.Replace("{{FECHA_NACIMIENTO}}",
                 pacientePlantilla.FechaNacimiento.ToString("dd/MM/yyyy", Cultura));
+
+            string obraSocialTexto = "Particular";
+            string planTexto = "No informado";
+            string numeroAfiliadoTexto = ValorOpcional(pacientePlantilla.NumeroAfiliado, "No informado");
+
+            if (TieneObraSocialNoParticular())
+            {
+                string nombreOs = pacientePlantilla.ObraSocial.Nombre;
+                if (string.IsNullOrWhiteSpace(nombreOs))
+                {
+                    ObraSocial os = new ObraSocialNegocio().buscarPorId(pacientePlantilla.ObraSocial.IdObraSocial);
+                    if (os != null && !string.IsNullOrWhiteSpace(os.Nombre))
+                        nombreOs = os.Nombre;
+                }
+                if (!string.IsNullOrWhiteSpace(nombreOs))
+                    obraSocialTexto = nombreOs;
+
+                if (pacientePlantilla.Plan != null && pacientePlantilla.Plan.IdPlan > 0)
+                {
+                    string nombrePlan = pacientePlantilla.Plan.NombrePlan;
+                    if (string.IsNullOrWhiteSpace(nombrePlan))
+                    {
+                        PlanObraSocial plan = new ObraSocialNegocio().buscarPlanPorId(pacientePlantilla.Plan.IdPlan);
+                        if (plan != null && !string.IsNullOrWhiteSpace(plan.NombrePlan))
+                            nombrePlan = plan.NombrePlan;
+                    }
+                    if (!string.IsNullOrWhiteSpace(nombrePlan))
+                        planTexto = nombrePlan;
+                }
+            }
+
+            plantillaCorreo = plantillaCorreo.Replace("{{OBRA_SOCIAL}}", HttpUtility.HtmlEncode(obraSocialTexto));
+            plantillaCorreo = plantillaCorreo.Replace("{{PLAN}}", HttpUtility.HtmlEncode(planTexto));
+            plantillaCorreo = plantillaCorreo.Replace("{{NUMERO_AFILIADO}}", numeroAfiliadoTexto);
         }
 
         private string ValorOpcional(string valor, string siVacio)

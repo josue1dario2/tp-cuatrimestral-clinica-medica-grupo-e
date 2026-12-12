@@ -60,40 +60,22 @@ namespace Clinica_Medica_Grupo_e
         protected global::System.Web.UI.WebControls.DropDownList ddlPaciente;
 
         /// <summary>
-        /// ddlObraSocial control.
+        /// pnlCoberturaPaciente control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlObraSocial;
+        protected global::System.Web.UI.WebControls.Panel pnlCoberturaPaciente;
 
         /// <summary>
-        /// ddlPlan control.
+        /// lblCoberturaPacienteInfo control.
         /// </summary>
         /// <remarks>
         /// Auto-generated field.
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
-        protected global::System.Web.UI.WebControls.DropDownList ddlPlan;
-
-        /// <summary>
-        /// lblCantidadPlanes control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.Label lblCantidadPlanes;
-
-        /// <summary>
-        /// txtNumeroAfiliado control.
-        /// </summary>
-        /// <remarks>
-        /// Auto-generated field.
-        /// To modify move field declaration from designer file to code-behind file.
-        /// </remarks>
-        protected global::System.Web.UI.WebControls.TextBox txtNumeroAfiliado;
+        protected global::System.Web.UI.WebControls.Label lblCoberturaPacienteInfo;
 
         /// <summary>
         /// ddlEspecialidad control.

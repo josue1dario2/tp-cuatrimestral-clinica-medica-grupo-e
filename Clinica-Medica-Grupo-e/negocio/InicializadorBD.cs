@@ -160,6 +160,14 @@ namespace negocio
                             ALTER TABLE [dbo].[TURNOS] ADD [NumeroAfiliado] [varchar](50) NULL;
                         END");
 
+                    EjecutarComando(conexion, @"
+                        IF COL_LENGTH('dbo.PACIENTES', 'IdObraSocial') IS NULL
+                            ALTER TABLE [dbo].[PACIENTES] ADD [IdObraSocial] [int] NULL;
+                        IF COL_LENGTH('dbo.PACIENTES', 'IdPlan') IS NULL
+                            ALTER TABLE [dbo].[PACIENTES] ADD [IdPlan] [int] NULL;
+                        IF COL_LENGTH('dbo.PACIENTES', 'NumeroAfiliado') IS NULL
+                            ALTER TABLE [dbo].[PACIENTES] ADD [NumeroAfiliado] [varchar](50) NULL;");
+
                     AplicarMigracion(conexion);
 
                     EjecutarComando(conexion, "IF OBJECT_ID('dbo.storedListarEspecialidades', 'P') IS NOT NULL DROP PROCEDURE [dbo].[storedListarEspecialidades]");
@@ -465,10 +473,15 @@ namespace negocio
                     EjecutarComando(conexion, @"
                         CREATE PROCEDURE [dbo].[storedListarPacientes] AS
                         BEGIN
-                            SELECT Id, Nombre, Apellido, Dni, FechaNacimiento, Email, Telefono, Direccion, Activo
-                            FROM PACIENTES
-                            WHERE Activo = 1
-                            ORDER BY Apellido, Nombre ASC;
+                            SELECT
+                                P.Id, P.Nombre, P.Apellido, P.Dni, P.FechaNacimiento, P.Email, P.Telefono, P.Direccion,
+                                P.IdObraSocial, OS.Nombre AS ObraSocialNombre, OS.Sigla AS ObraSocialSigla,
+                                P.IdPlan, PL.NombrePlan AS PlanNombre, P.NumeroAfiliado, P.Activo
+                            FROM PACIENTES P
+                            LEFT JOIN ObrasSociales OS ON OS.IdObraSocial = P.IdObraSocial
+                            LEFT JOIN PlanesObraSocial PL ON PL.IdPlan = P.IdPlan
+                            WHERE P.Activo = 1
+                            ORDER BY P.Apellido, P.Nombre ASC;
                         END");
 
                     EjecutarComando(conexion, "IF OBJECT_ID('dbo.storedAltaPaciente', 'P') IS NOT NULL DROP PROCEDURE [dbo].[storedAltaPaciente]");
@@ -480,7 +493,10 @@ namespace negocio
                             @FechaNacimiento SMALLDATETIME,
                             @Email VARCHAR(50),
                             @Telefono VARCHAR(30) = NULL,
-                            @Direccion VARCHAR(100) = NULL
+                            @Direccion VARCHAR(100) = NULL,
+                            @IdObraSocial INT = NULL,
+                            @IdPlan INT = NULL,
+                            @NumeroAfiliado VARCHAR(50) = NULL
                         AS
                         BEGIN
                             SET NOCOUNT ON;
@@ -492,8 +508,8 @@ namespace negocio
                                 RETURN;
                             END
 
-                            INSERT INTO PACIENTES (Nombre, Apellido, Dni, FechaNacimiento, Email, Telefono, Direccion, Activo)
-                            VALUES (@Nombre, @Apellido, @Dni, @FechaNacimiento, @Email, @Telefono, @Direccion, 1);
+                            INSERT INTO PACIENTES (Nombre, Apellido, Dni, FechaNacimiento, Email, Telefono, Direccion, IdObraSocial, IdPlan, NumeroAfiliado, Activo)
+                            VALUES (@Nombre, @Apellido, @Dni, @FechaNacimiento, @Email, @Telefono, @Direccion, @IdObraSocial, @IdPlan, @NumeroAfiliado, 1);
                         END");
 
                     EjecutarComando(conexion, "IF OBJECT_ID('dbo.storedModificarPaciente', 'P') IS NOT NULL DROP PROCEDURE [dbo].[storedModificarPaciente]");
@@ -506,7 +522,10 @@ namespace negocio
                             @FechaNacimiento SMALLDATETIME,
                             @Email VARCHAR(50),
                             @Telefono VARCHAR(30) = NULL,
-                            @Direccion VARCHAR(100) = NULL
+                            @Direccion VARCHAR(100) = NULL,
+                            @IdObraSocial INT = NULL,
+                            @IdPlan INT = NULL,
+                            @NumeroAfiliado VARCHAR(50) = NULL
                         AS
                         BEGIN
                             SET NOCOUNT ON;
@@ -525,7 +544,10 @@ namespace negocio
                                 FechaNacimiento = @FechaNacimiento,
                                 Email = @Email,
                                 Telefono = @Telefono,
-                                Direccion = @Direccion
+                                Direccion = @Direccion,
+                                IdObraSocial = @IdObraSocial,
+                                IdPlan = @IdPlan,
+                                NumeroAfiliado = @NumeroAfiliado
                             WHERE Id = @Id;
                         END");
 
