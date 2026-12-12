@@ -337,10 +337,13 @@ namespace Clinica_Medica_Grupo_e
             for (DateTime dia = inicio; dia <= fin; dia = dia.AddDays(1))
             {
                 bool esDelMes = dia.Month == primeroDelMes.Month;
+                bool esFinDeSemana = FeriadoService.EsFinDeSemana(dia);
+                string nombreFeriado = null;
+                bool esFeriado = !esFinDeSemana && FeriadoService.EsFeriado(dia, out nombreFeriado);
                 int ocupados = ocupadosPorDia.ContainsKey(dia) ? ocupadosPorDia[dia] : 0;
                 bool hayLugar = HorasLibresDelDia(dia, ocupados, capacidad) > 0;
                 bool sePuedeElegir = esDelMes && dia >= hoy && dia <= limite
-                                     && dia.DayOfWeek != DayOfWeek.Sunday && hayLugar;
+                                     && !esFinDeSemana && !esFeriado && hayLugar;
 
                 string css = "cell-disabled";
                 string punto = "d-none";
@@ -362,9 +365,14 @@ namespace Clinica_Medica_Grupo_e
                 {
                     css = "cell-active-available"; punto = "dot-libre"; titulo = "Con turnos disponibles";
                 }
-                else if (esDelMes && dia >= hoy && dia <= limite && dia.DayOfWeek != DayOfWeek.Sunday)
+                else if (esDelMes && dia >= hoy && dia <= limite)
                 {
-                    titulo = "Sin horarios libres";
+                    if (esFeriado)
+                        titulo = "Feriado: " + nombreFeriado;
+                    else if (esFinDeSemana)
+                        titulo = "Sin atención (lunes a viernes)";
+                    else
+                        titulo = "Sin horarios libres";
                 }
 
                 dias.Add(new
@@ -580,8 +588,15 @@ namespace Clinica_Medica_Grupo_e
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out fecha))
                 return;
 
+            string motivoNoHabil;
+            if (!FeriadoService.EsDiaHabilClinica(fecha, out motivoNoHabil))
+            {
+                MostrarError(motivoNoHabil);
+                return;
+            }
+
             FechaElegida = fecha;
-            HoraElegida = null;    // la hora elegida era de otro día
+            HoraElegida = null;    
             try
             {
                 RefrescarSeleccion();
@@ -605,7 +620,7 @@ namespace Clinica_Medica_Grupo_e
             HoraElegida = hora;
             try
             {
-                CargarHorarios();      // para marcar el horario elegido
+                CargarHorarios();   
                 ActualizarResumen();
             }
             catch (Exception ex)
@@ -623,6 +638,12 @@ namespace Clinica_Medica_Grupo_e
             if (!FechaElegida.HasValue || !HoraElegida.HasValue)
             {
                 MostrarError("Elegí un día en el calendario y un horario disponible.");
+                return;
+            }
+            string motivoDiaNoHabil;
+            if (!FeriadoService.EsDiaHabilClinica(FechaElegida.Value, out motivoDiaNoHabil))
+            {
+                MostrarError(motivoDiaNoHabil);
                 return;
             }
             if (IdMedicoElegido == 0)

@@ -10,8 +10,6 @@ namespace negocio
 
     public class TurnoNegocio
     {
-        /// SELECT común a todas las consultas de turnos: trae el turno con su paciente,
-        /// médico (y turno de trabajo) y especialidad. Cada método le agrega su WHERE.
         private const string SELECT_TURNOS =
             "SELECT T.Id, T.NumeroTurno, T.Fecha, T.Hora, T.Observaciones, T.Estado, " +
             "       P.Id AS IdPaciente, P.Nombre AS PacienteNombre, P.Apellido AS PacienteApellido, " +
@@ -30,8 +28,6 @@ namespace negocio
             "LEFT JOIN ObrasSociales OS ON OS.IdObraSocial = T.IdObraSocial " +
             "LEFT JOIN PlanesObraSocial POS ON POS.IdPlan = T.IdPlan ";
 
-        /// Devuelve los turnos de un médico entre dos fechas (inclusive),
-        /// ordenados por fecha y hora.
         public List<Turno> listarPorMedico(int idMedico, DateTime desde, DateTime hasta)
         {
             if (!ValidacionNegocio.EsIdValido(idMedico))
@@ -44,7 +40,6 @@ namespace negocio
             return buscar(filtro);
         }
 
-        /// Búsqueda avanzada: aplica solo los filtros que vienen cargados.
         public List<Turno> buscar(FiltroTurnos filtro)
         {
             if (filtro == null)
@@ -89,7 +84,6 @@ namespace negocio
                 }
                 if (!string.IsNullOrWhiteSpace(filtro.Paciente))
                 {
-                    // Busca por apellido, nombre o DNI (el DNI se compara sin puntos).
                     where += "AND (P.Apellido LIKE @paciente OR P.Nombre LIKE @paciente " +
                              "OR (P.Apellido + ', ' + P.Nombre) LIKE @paciente OR P.Dni LIKE @dni) ";
                     datos.setearParametro("@paciente", "%" + filtro.Paciente.Trim() + "%");
@@ -110,7 +104,6 @@ namespace negocio
             }
         }
 
-        /// Busca un turno por Id. Devuelve null si no existe.
         public Turno buscarPorId(int id)
         {
             if (!ValidacionNegocio.EsIdValido(id))
@@ -132,7 +125,6 @@ namespace negocio
             }
         }
 
-        /// Registra un nuevo turno y devuelve el Id asignado.
         public int agregar(Turno nuevo)
         {
             ValidacionNegocio.RequerirNoNulo(nuevo, "nuevo", "Los datos del turno son obligatorios.");
@@ -148,6 +140,10 @@ namespace negocio
 
             if (nuevo.Fecha == DateTime.MinValue)
                 throw new ArgumentException("La fecha del turno no es válida.", "nuevo");
+
+            string motivoDiaNoHabil;
+            if (!FeriadoService.EsDiaHabilClinica(nuevo.Fecha, out motivoDiaNoHabil))
+                throw new ArgumentException(motivoDiaNoHabil);
 
             ValidacionNegocio.RequerirRangoEntero(nuevo.Hora, 0, 23, "nuevo", "La hora del turno no es válida.");
 
@@ -253,6 +249,10 @@ namespace negocio
 
             if (fecha == DateTime.MinValue || hora < 0 || hora > 23)
                 return -3;
+
+            string motivoDiaNoHabil;
+            if (!FeriadoService.EsDiaHabilClinica(fecha, out motivoDiaNoHabil))
+                throw new ArgumentException(motivoDiaNoHabil);
 
             ValidacionNegocio.RequerirTexto(motivo, "motivo", "El motivo de reprogramación es obligatorio.");
 
