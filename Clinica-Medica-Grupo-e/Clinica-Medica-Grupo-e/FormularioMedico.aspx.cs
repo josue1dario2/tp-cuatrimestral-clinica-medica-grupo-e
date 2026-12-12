@@ -181,10 +181,12 @@ namespace Clinica_Medica_Grupo_e
 
                     medico.Id = id;
                     negocio.modificar(medico, idEspecialidad);
+                    Session["Medicos_MensajeExito"] = "Los datos del médico fueron actualizados correctamente.";
                 }
                 else
                 {
                     negocio.agregar(medico, idEspecialidad);
+                    Session["Medicos_MensajeExito"] = "El médico fue registrado correctamente.";
                 }
 
                 Seguridad.RedirigirSeguro(this, "~/Medicos.aspx");
@@ -203,7 +205,7 @@ namespace Clinica_Medica_Grupo_e
 
         private void mostrarError(string mensaje)
         {
-            lblErrorValidacion.Text = "<i class='bi bi-exclamation-triangle-fill me-2'></i>" + mensaje;
+            lblErrorValidacion.Text = "<i class='bi bi-exclamation-circle-fill'></i><span>" + mensaje + "</span>";
             lblErrorValidacion.Visible = true;
         }
 
@@ -233,6 +235,7 @@ namespace Clinica_Medica_Grupo_e
                     }
 
                     negocio.eliminar(id);
+                    Session["Medicos_MensajeExito"] = "El médico fue dado de baja correctamente.";
                     Seguridad.RedirigirSeguro(this, "~/Medicos.aspx");
                 }
             }

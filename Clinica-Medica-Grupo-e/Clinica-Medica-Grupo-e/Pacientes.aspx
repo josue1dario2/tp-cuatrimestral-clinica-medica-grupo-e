@@ -3,6 +3,15 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="MainContent" runat="server">
+    <asp:Panel ID="pnlExito" runat="server" Visible="false" CssClass="alert-success-ui mb-4">
+        <span class="material-symbols-outlined">check_circle</span>
+        <asp:Label ID="lblExito" runat="server"></asp:Label>
+    </asp:Panel>
+    <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="alert-error-ui mb-4">
+        <span class="material-symbols-outlined">error</span>
+        <asp:Label ID="lblError" runat="server"></asp:Label>
+    </asp:Panel>
+
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
         <div>
             <div class="d-flex align-items-center gap-2 mb-1">

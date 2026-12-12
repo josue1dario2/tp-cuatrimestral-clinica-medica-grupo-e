@@ -216,11 +216,9 @@
                             ID="pnlExito"
                             runat="server"
                             Visible="false"
-                            CssClass="cl-alert-success mb-4">
+                            CssClass="alert-success-ui mb-4">
 
-                            <div class="cl-success-icon-box">
-                                <i class="fa-solid fa-circle-check"></i>
-                            </div>
+                            <i class="fa-solid fa-circle-check mt-1"></i>
 
                             <asp:Label
                                 ID="lblExito"
@@ -234,11 +232,9 @@
                             ID="pnlError"
                             runat="server"
                             Visible="false"
-                            CssClass="cl-alert-error mb-4">
+                            CssClass="alert-error-ui mb-4">
 
-                            <div class="cl-error-icon-box">
-                                <i class="fa-solid fa-circle-exclamation"></i>
-                            </div>
+                            <i class="fa-solid fa-circle-exclamation mt-1"></i>
 
                             <asp:Label
                                 ID="lblError"

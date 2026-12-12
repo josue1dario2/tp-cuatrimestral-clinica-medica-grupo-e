@@ -31,7 +31,8 @@ namespace Clinica_Medica_Grupo_e
             if (!Seguridad.RequiereAdminORecep(this))
                 return;
 
-            lblErrorValidacion.Visible = false;
+            limpiarErrores();
+            txtFechaNacimiento.Attributes["max"] = DateTime.Today.ToString("yyyy-MM-dd");
 
             if (!IsPostBack)
             {
@@ -84,40 +85,48 @@ namespace Clinica_Medica_Grupo_e
 
         protected void btnAceptar_Click(object sender, EventArgs e)
         {
+            limpiarErrores();
+
             if (string.IsNullOrWhiteSpace(txtNombre.Text))
             {
-                mostrarError("El nombre del paciente es obligatorio.");
+                mostrarErrorCampo(txtNombre, lblErrorNombre, "El nombre del paciente es obligatorio.");
+                txtNombre.Focus();
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(txtApellido.Text))
             {
-                mostrarError("El apellido del paciente es obligatorio.");
+                mostrarErrorCampo(txtApellido, lblErrorApellido, "El apellido del paciente es obligatorio.");
+                txtApellido.Focus();
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(txtDni.Text))
             {
-                mostrarError("El DNI del paciente es obligatorio.");
+                mostrarErrorCampo(txtDni, lblErrorDni, "El DNI del paciente es obligatorio.");
+                txtDni.Focus();
                 return;
             }
 
             DateTime fechaNac;
             if (string.IsNullOrWhiteSpace(txtFechaNacimiento.Text) || !DateTime.TryParse(txtFechaNacimiento.Text, out fechaNac))
             {
-                mostrarError("La fecha de nacimiento es obligatoria y debe tener un formato válido.");
+                mostrarErrorCampo(txtFechaNacimiento, lblErrorFechaNacimiento, "La fecha de nacimiento es obligatoria y debe tener un formato válido.");
+                txtFechaNacimiento.Focus();
                 return;
             }
 
             if (fechaNac.Date > DateTime.Today)
             {
-                mostrarError("La fecha de nacimiento no puede ser una fecha futura.");
+                mostrarErrorCampo(txtFechaNacimiento, lblErrorFechaNacimiento, "La fecha de nacimiento no puede ser una fecha futura.");
+                txtFechaNacimiento.Focus();
                 return;
             }
 
             if (string.IsNullOrWhiteSpace(txtEmail.Text) || !txtEmail.Text.Contains("@") || !txtEmail.Text.Contains("."))
             {
-                mostrarError("El correo electrónico es obligatorio y debe tener un formato válido.");
+                mostrarErrorCampo(txtEmail, lblErrorEmail, "El correo electrónico es obligatorio y debe tener un formato válido.");
+                txtEmail.Focus();
                 return;
             }
 
@@ -129,13 +138,15 @@ namespace Clinica_Medica_Grupo_e
             {
                 if (!int.TryParse(ddlPlan.SelectedValue, out idPlan) || idPlan <= 0)
                 {
-                    mostrarError("Debe seleccionar un plan para la obra social elegida.");
+                    mostrarErrorCampo(ddlPlan, lblErrorPlan, "Debe seleccionar un plan para la obra social elegida.");
+                    ddlPlan.Focus();
                     return;
                 }
 
                 if (string.IsNullOrWhiteSpace(txtNumeroAfiliado.Text))
                 {
-                    mostrarError("El número de afiliado es obligatorio cuando el paciente tiene obra social.");
+                    mostrarErrorCampo(txtNumeroAfiliado, lblErrorNumeroAfiliado, "El número de afiliado es obligatorio cuando el paciente tiene obra social.");
+                    txtNumeroAfiliado.Focus();
                     return;
                 }
             }
@@ -144,7 +155,8 @@ namespace Clinica_Medica_Grupo_e
 
             if (negocio.existeDni(txtDni.Text.Trim(), EsModificacion ? IdPaciente : 0))
             {
-                mostrarError("El DNI \"" + txtDni.Text.Trim() + "\" ya se encuentra registrado en el sistema. Ingrese un DNI diferente.");
+                mostrarErrorCampo(txtDni, lblErrorDni, "El DNI \"" + txtDni.Text.Trim() + "\" ya se encuentra registrado en el sistema. Ingrese un DNI diferente.");
+                txtDni.Focus();
                 return;
             }
 
@@ -202,6 +214,9 @@ namespace Clinica_Medica_Grupo_e
                         : MotivoNotificacionPaciente.Alta);
                 }
 
+                Session["Pacientes_MensajeExito"] = EsModificacion
+                    ? "Los datos del paciente fueron actualizados correctamente."
+                    : "El paciente fue registrado correctamente.";
                 Session.Remove("FormularioPaciente_Id");
                 Seguridad.RedirigirSeguro(this, "~/Pacientes.aspx");
             }
@@ -328,8 +343,41 @@ namespace Clinica_Medica_Grupo_e
 
         private void mostrarError(string mensaje)
         {
-            lblErrorValidacion.Text = "<i class='bi bi-exclamation-triangle-fill me-2'></i>" + mensaje;
+            lblErrorValidacion.Text = "<i class='bi bi-exclamation-circle-fill'></i><span>" + mensaje + "</span>";
             lblErrorValidacion.Visible = true;
+        }
+
+        private void mostrarErrorCampo(WebControl control, Label lblError, string mensaje)
+        {
+            if (control != null && !control.CssClass.Contains("input-error"))
+                control.CssClass = (control.CssClass + " input-error").Trim();
+
+            if (lblError != null)
+            {
+                lblError.Text = mensaje;
+                lblError.Visible = true;
+            }
+        }
+
+        private void limpiarErrores()
+        {
+            lblErrorValidacion.Visible = false;
+
+            txtNombre.CssClass = "form-control";
+            txtApellido.CssClass = "form-control";
+            txtDni.CssClass = "form-control";
+            txtFechaNacimiento.CssClass = "form-control";
+            txtEmail.CssClass = "form-control";
+            ddlPlan.CssClass = "form-select";
+            txtNumeroAfiliado.CssClass = "form-control";
+
+            lblErrorNombre.Visible = false;
+            lblErrorApellido.Visible = false;
+            lblErrorDni.Visible = false;
+            lblErrorFechaNacimiento.Visible = false;
+            lblErrorEmail.Visible = false;
+            lblErrorPlan.Visible = false;
+            lblErrorNumeroAfiliado.Visible = false;
         }
 
         protected void btnEliminar_Click(object sender, EventArgs e)
@@ -355,6 +403,7 @@ namespace Clinica_Medica_Grupo_e
                     if (eliminado != null)
                         NotificarPaciente(eliminado, MotivoNotificacionPaciente.Baja);
 
+                    Session["Pacientes_MensajeExito"] = "El paciente fue dado de baja correctamente.";
                     Session.Remove("FormularioPaciente_Id");
                     Seguridad.RedirigirSeguro(this, "~/Pacientes.aspx");
                 }

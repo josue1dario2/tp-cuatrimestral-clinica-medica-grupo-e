@@ -12,16 +12,18 @@
                     </h2>
                 </div>
                 <div class="card-body p-4">
-                    <asp:Label ID="lblErrorValidacion" runat="server" CssClass="alert alert-danger d-block mb-3" Visible="false"></asp:Label>
+                    <asp:Label ID="lblErrorValidacion" runat="server" CssClass="alert-error-ui mb-3" Visible="false"></asp:Label>
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label for="txtNombre" class="form-label fw-semibold fs-14 text-dark">Nombre <span class="text-danger">*</span></label>
                             <asp:TextBox ID="txtNombre" runat="server" CssClass="form-control" placeholder="Ej: Juan" MaxLength="50"></asp:TextBox>
+                            <asp:Label ID="lblErrorNombre" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                         </div>
                         <div class="col-md-6">
                             <label for="txtApellido" class="form-label fw-semibold fs-14 text-dark">Apellido <span class="text-danger">*</span></label>
                             <asp:TextBox ID="txtApellido" runat="server" CssClass="form-control" placeholder="Ej: Pérez" MaxLength="50"></asp:TextBox>
+                            <asp:Label ID="lblErrorApellido" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                         </div>
                     </div>
 
@@ -29,10 +31,12 @@
                         <div class="col-md-6">
                             <label for="txtDni" class="form-label fw-semibold fs-14 text-dark">DNI <span class="text-danger">*</span></label>
                             <asp:TextBox ID="txtDni" runat="server" CssClass="form-control" placeholder="Ej: 35111222" MaxLength="15"></asp:TextBox>
+                            <asp:Label ID="lblErrorDni" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                         </div>
                         <div class="col-md-6">
                             <label for="txtFechaNacimiento" class="form-label fw-semibold fs-14 text-dark">Fecha de Nacimiento <span class="text-danger">*</span></label>
                             <asp:TextBox ID="txtFechaNacimiento" runat="server" CssClass="form-control" TextMode="Date"></asp:TextBox>
+                            <asp:Label ID="lblErrorFechaNacimiento" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                         </div>
                     </div>
 
@@ -40,6 +44,7 @@
                         <div class="col-md-6">
                             <label for="txtEmail" class="form-label fw-semibold fs-14 text-dark">Correo Electrónico <span class="text-danger">*</span></label>
                             <asp:TextBox ID="txtEmail" runat="server" CssClass="form-control" placeholder="Ej: juan.perez@email.com" MaxLength="50" TextMode="Email"></asp:TextBox>
+                            <asp:Label ID="lblErrorEmail" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                         </div>
                         <div class="col-md-6">
                             <label for="txtTelefono" class="form-label fw-semibold fs-14 text-dark">Teléfono</label>
@@ -61,7 +66,7 @@
                                 <div class="col-md-6">
                                     <label for="ddlObraSocial" class="form-label fw-semibold fs-14 text-dark">Obra Social / Prepaga</label>
                                     <asp:DropDownList ID="ddlObraSocial" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlObraSocial_SelectedIndexChanged"></asp:DropDownList>
-                                    <div class="form-text">Seleccione &ldquo;Particular&rdquo; si el paciente no posee obra social.</div>
+                                    <span class="field-helper">Seleccione &ldquo;Particular&rdquo; si el paciente no posee cobertura.</span>
                                 </div>
                             </div>
 
@@ -69,10 +74,12 @@
                                 <div class="col-md-6">
                                     <label for="ddlPlan" class="form-label fw-semibold fs-14 text-dark">Plan <span class="text-danger">*</span></label>
                                     <asp:DropDownList ID="ddlPlan" runat="server" CssClass="form-select"></asp:DropDownList>
+                                    <asp:Label ID="lblErrorPlan" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="txtNumeroAfiliado" class="form-label fw-semibold fs-14 text-dark">Número de Afiliado <span class="text-danger">*</span></label>
                                     <asp:TextBox ID="txtNumeroAfiliado" runat="server" CssClass="form-control" placeholder="Ej: 40-35111222-01" MaxLength="50"></asp:TextBox>
+                                    <asp:Label ID="lblErrorNumeroAfiliado" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                                 </div>
                             </asp:Panel>
                         </ContentTemplate>
@@ -87,9 +94,12 @@
                     </div>
 
                     <% if (ConfirmaEliminacion) { %>
-                    <div class="alert alert-warning border mt-4 p-3 rounded">
-                        <h5 class="h6 text-danger fw-bold mb-2">¿Está seguro de eliminar a este paciente?</h5>
-                        <p class="small text-muted mb-3">Esta acción dará de baja lógica al paciente en el sistema.</p>
+                    <div class="alert-warning-ui alert-ui-block mt-4">
+                        <h5 class="h6 fw-bold mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>¿Está seguro de eliminar a este paciente?</span>
+                        </h5>
+                        <p class="small mb-3">Esta acción dará de baja lógica al paciente en el sistema.</p>
                         <div class="mb-3">
                             <asp:CheckBox ID="chkConfirmarEliminar" runat="server" Text="Confirmo la eliminación del registro" AutoPostBack="true" OnCheckedChanged="chkConfirmarEliminar_CheckedChanged" CssClass="form-check-label text-dark fw-semibold" />
                         </div>

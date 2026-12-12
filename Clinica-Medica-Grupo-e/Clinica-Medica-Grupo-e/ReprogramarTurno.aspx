@@ -12,7 +12,7 @@
 
         <asp:HiddenField ID="hfIdTurno" runat="server" />
         <%-- Errores: turno inexistente, no reprogramable, validaciones, base de datos --%>
-        <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="alert alert-danger d-flex align-items-center gap-2 mt-3">
+        <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="alert-error-ui mt-3">
             <span class="material-symbols-outlined">error</span>
             <asp:Label ID="lblError" runat="server"></asp:Label>
         </asp:Panel>

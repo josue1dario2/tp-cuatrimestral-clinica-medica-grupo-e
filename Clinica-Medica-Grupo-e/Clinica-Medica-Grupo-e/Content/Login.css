@@ -371,3 +371,71 @@ body a {
         padding: 48px;
     }
 }
+
+/* =========================================================
+   SISTEMA VISUAL DE MENSAJES UI (Helper, Warning, Error, Éxito)
+   ========================================================= */
+
+.field-helper {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #6B7280;
+}
+
+.field-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: #DC2626;
+}
+
+.input-error,
+.cl-form-control-custom.input-error {
+    border-color: #DC2626 !important;
+}
+
+.input-error:focus,
+.cl-form-control-custom.input-error:focus {
+    border-color: #DC2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15) !important;
+}
+
+.alert-warning-ui,
+.alert-error-ui,
+.alert-success-ui {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.alert-warning-ui {
+    background-color: #FFFBEB;
+    border: 1px solid #F59E0B;
+    color: #B45309;
+    font-weight: 500;
+}
+
+.alert-error-ui {
+    background-color: #FEF2F2;
+    border: 1px solid #FCA5A5;
+    color: #DC2626;
+    font-weight: 600;
+}
+
+.alert-success-ui {
+    background-color: #F0FDF4;
+    border: 1px solid #86EFAC;
+    color: #15803D;
+    font-weight: 500;
+}

@@ -16,7 +16,27 @@ namespace Clinica_Medica_Grupo_e
             {
                 // Volver al listado termina cualquier edición que haya quedado abierta (por ejemplo, con Cancelar).
                 Session.Remove("FormularioPaciente_Id");
+                mostrarMensajesPendientes();
                 cargarGrilla();
+            }
+        }
+
+        private void mostrarMensajesPendientes()
+        {
+            string exito = Session["Pacientes_MensajeExito"] as string;
+            if (!string.IsNullOrWhiteSpace(exito))
+            {
+                lblExito.Text = exito;
+                pnlExito.Visible = true;
+                Session.Remove("Pacientes_MensajeExito");
+            }
+
+            string error = Session["Pacientes_MensajeError"] as string;
+            if (!string.IsNullOrWhiteSpace(error))
+            {
+                lblError.Text = error;
+                pnlError.Visible = true;
+                Session.Remove("Pacientes_MensajeError");
             }
         }
 

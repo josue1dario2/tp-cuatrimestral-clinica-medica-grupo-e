@@ -78,8 +78,12 @@ namespace Clinica_Medica_Grupo_e
 
         protected void btnAceptar_Click(object sender, EventArgs e)
         {
+            txtDescripcion.CssClass = "form-control";
+            lblErrorValidacion.Visible = false;
+
             if (string.IsNullOrWhiteSpace(txtDescripcion.Text))
             {
+                txtDescripcion.CssClass = "form-control input-error";
                 lblErrorValidacion.Text = "La descripción de la especialidad es obligatoria.";
                 lblErrorValidacion.Visible = true;
                 txtDescripcion.Focus();
@@ -105,6 +109,7 @@ namespace Clinica_Medica_Grupo_e
 
             if (negocio.existe(descripcion, id))
             {
+                txtDescripcion.CssClass = "form-control input-error";
                 lblErrorValidacion.Text = string.Format("La especialidad \"{0}\" ya se encuentra registrada en el sistema. Ingrese una diferente.", descripcion);
                 lblErrorValidacion.Visible = true;
                 txtDescripcion.Focus();

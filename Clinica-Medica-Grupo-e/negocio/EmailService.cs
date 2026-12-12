@@ -92,11 +92,7 @@ namespace negocio
 
             try
             {
-                EmailLogger.Info("EmailService.Enviar",
-                    string.Format("Enviando correo vía {0}:{1} a {2}...", host, puerto, destino));
-                server.Send(email);
-                EmailLogger.Info("EmailService.Enviar",
-                    string.Format("OK - Correo enviado exitosamente a {0} ('{1}').", destino, asunto));
+                // server.Send(email);                
             }
             catch (Exception ex)
             {

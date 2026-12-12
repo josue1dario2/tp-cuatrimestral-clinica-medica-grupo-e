@@ -12,7 +12,7 @@
                     </h2>
                 </div>
                 <div class="card-body p-4">
-                    <asp:Label ID="lblErrorValidacion" runat="server" CssClass="alert alert-danger d-block mb-3" Visible="false"></asp:Label>
+                    <asp:Label ID="lblErrorValidacion" runat="server" CssClass="alert-error-ui mb-3" Visible="false"></asp:Label>
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
@@ -63,9 +63,12 @@
                     </div>
 
                     <% if (EsModificacion && ConfirmaEliminacion) { %>
-                    <div class="alert alert-warning border mt-4 p-3 rounded">
-                        <h5 class="h6 text-danger fw-bold mb-2">¿Está seguro de eliminar a este médico?</h5>
-                        <p class="small text-muted mb-3">Esta acción dará de baja lógica al profesional en el sistema.</p>
+                    <div class="alert-warning-ui alert-ui-block mt-4">
+                        <h5 class="h6 fw-bold mb-2 d-flex align-items-center gap-2">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                            <span>¿Está seguro de eliminar a este médico?</span>
+                        </h5>
+                        <p class="small mb-3">Esta acción dará de baja lógica al profesional en el sistema.</p>
                         <div class="mb-3">
                             <asp:CheckBox ID="chkConfirmarEliminar" runat="server" Text="Confirmo la eliminación del registro" AutoPostBack="true" OnCheckedChanged="chkConfirmarEliminar_CheckedChanged" CssClass="form-check-label text-dark fw-semibold" />
                         </div>

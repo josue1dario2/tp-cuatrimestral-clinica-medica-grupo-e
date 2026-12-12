@@ -40,6 +40,7 @@ namespace Clinica_Medica_Grupo_e
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtNombre;
+        protected global::System.Web.UI.WebControls.Label lblErrorNombre;
 
         /// <summary>
         /// txtApellido control.
@@ -49,6 +50,7 @@ namespace Clinica_Medica_Grupo_e
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtApellido;
+        protected global::System.Web.UI.WebControls.Label lblErrorApellido;
 
         /// <summary>
         /// txtDni control.
@@ -58,6 +60,7 @@ namespace Clinica_Medica_Grupo_e
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtDni;
+        protected global::System.Web.UI.WebControls.Label lblErrorDni;
 
         /// <summary>
         /// txtFechaNacimiento control.
@@ -67,6 +70,7 @@ namespace Clinica_Medica_Grupo_e
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtFechaNacimiento;
+        protected global::System.Web.UI.WebControls.Label lblErrorFechaNacimiento;
 
         /// <summary>
         /// txtEmail control.
@@ -76,6 +80,7 @@ namespace Clinica_Medica_Grupo_e
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtEmail;
+        protected global::System.Web.UI.WebControls.Label lblErrorEmail;
 
         /// <summary>
         /// txtTelefono control.
@@ -130,6 +135,7 @@ namespace Clinica_Medica_Grupo_e
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.DropDownList ddlPlan;
+        protected global::System.Web.UI.WebControls.Label lblErrorPlan;
 
         /// <summary>
         /// txtNumeroAfiliado control.
@@ -139,6 +145,7 @@ namespace Clinica_Medica_Grupo_e
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.TextBox txtNumeroAfiliado;
+        protected global::System.Web.UI.WebControls.Label lblErrorNumeroAfiliado;
 
         /// <summary>
         /// btnAceptar control.

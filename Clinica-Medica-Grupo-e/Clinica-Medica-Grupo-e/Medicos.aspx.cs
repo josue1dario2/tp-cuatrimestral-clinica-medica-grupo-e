@@ -15,8 +15,28 @@ namespace Clinica_Medica_Grupo_e
         {
             if (!IsPostBack)
             {
+                mostrarMensajesPendientes();
                 cargarEspecialidades();
                 cargarGrilla();
+            }
+        }
+
+        private void mostrarMensajesPendientes()
+        {
+            string exito = Session["Medicos_MensajeExito"] as string;
+            if (!string.IsNullOrWhiteSpace(exito))
+            {
+                lblExito.Text = exito;
+                pnlExito.Visible = true;
+                Session.Remove("Medicos_MensajeExito");
+            }
+
+            string error = Session["Medicos_MensajeError"] as string;
+            if (!string.IsNullOrWhiteSpace(error))
+            {
+                lblError.Text = error;
+                pnlError.Visible = true;
+                Session.Remove("Medicos_MensajeError");
             }
         }
 

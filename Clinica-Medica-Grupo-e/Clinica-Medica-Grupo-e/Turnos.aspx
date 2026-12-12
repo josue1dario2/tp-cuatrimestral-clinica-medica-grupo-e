@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Turnos - Gestión de Turnos" Language="C#" MasterPageFile="~/AdminRecep.Master" AutoEventWireup="true" CodeBehind="Turnos.aspx.cs" Inherits="Clinica_Medica_Grupo_e.Turnos" %>
+<%@ Page Title="Turnos - Gestión de Turnos" Language="C#" MasterPageFile="~/AdminRecep.Master" AutoEventWireup="true" CodeBehind="Turnos.aspx.cs" Inherits="Clinica_Medica_Grupo_e.Turnos" %>
 
 <asp:Content ID="cntHead" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -6,13 +6,13 @@
 <asp:Content ID="cntMain" ContentPlaceHolderID="MainContent" runat="server">
 
     <!-- Mensaje de error (por ejemplo, si la base de datos no responde) -->
-    <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="alert alert-warning d-flex align-items-center gap-2 mb-4">
-        <span class="material-symbols-outlined">warning</span>
+    <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="alert-error-ui mb-4">
+        <span class="material-symbols-outlined">error</span>
         <asp:Label ID="lblError" runat="server"></asp:Label>
     </asp:Panel>
     
     <!-- Mensaje de éxito (por ejemplo, al volver de CancelarTurno.aspx) -->
-    <asp:Panel ID="pnlExito" runat="server" Visible="false" CssClass="alert alert-success d-flex align-items-center gap-2 mb-4">
+    <asp:Panel ID="pnlExito" runat="server" Visible="false" CssClass="alert-success-ui mb-4">
         <span class="material-symbols-outlined">check_circle</span>
         <asp:Label ID="lblExito" runat="server"></asp:Label>
     </asp:Panel>

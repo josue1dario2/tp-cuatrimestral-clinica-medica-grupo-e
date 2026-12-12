@@ -2,6 +2,10 @@ namespace Clinica_Medica_Grupo_e
 {
     public partial class Medicos
     {
+        protected global::System.Web.UI.WebControls.Panel pnlExito;
+        protected global::System.Web.UI.WebControls.Label lblExito;
+        protected global::System.Web.UI.WebControls.Panel pnlError;
+        protected global::System.Web.UI.WebControls.Label lblError;
         protected global::System.Web.UI.WebControls.LinkButton btnAgregar;
         protected global::System.Web.UI.WebControls.Panel pnlFiltros;
         protected global::System.Web.UI.WebControls.Label lblFiltroEspecialidad;

@@ -1,4 +1,4 @@
-﻿<%@ Page Title="Atención del turno - Panel Médico" Language="C#" MasterPageFile="~/Medico.Master" AutoEventWireup="true" CodeBehind="AtencionTurno.aspx.cs" Inherits="Clinica_Medica_Grupo_e.AtencionTurno" %>
+<%@ Page Title="Atención del turno - Panel Médico" Language="C#" MasterPageFile="~/Medico.Master" AutoEventWireup="true" CodeBehind="AtencionTurno.aspx.cs" Inherits="Clinica_Medica_Grupo_e.AtencionTurno" %>
 
 <asp:Content ID="cntHead" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
@@ -11,8 +11,11 @@
 <asp:Content ID="cntMain" ContentPlaceHolderID="MainContent" runat="server">
 
     <%-- Error al cargar la página (sin turno elegido, turno de otro médico, etc.) --%>
-    <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="alert alert-danger d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
-        <asp:Label ID="lblError" runat="server"></asp:Label>
+    <asp:Panel ID="pnlError" runat="server" Visible="false" CssClass="alert-error-ui flex-column flex-sm-row align-items-sm-center justify-content-between mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-exclamation-circle-fill"></i>
+            <asp:Label ID="lblError" runat="server"></asp:Label>
+        </div>
         <asp:HyperLink ID="hlVolverError" runat="server" NavigateUrl="~/MisTurnos.aspx" CssClass="btn btn-sm btn-light border">
             <i class="bi bi-arrow-left"></i> Volver a mis turnos
         </asp:HyperLink>
@@ -60,11 +63,11 @@
         </div>
 
         <!-- RESULTADO DE LA ÚLTIMA ACCIÓN -->
-        <asp:Panel ID="pnlMensajeExito" runat="server" Visible="false" CssClass="alert alert-success d-flex align-items-center gap-2">
+        <asp:Panel ID="pnlMensajeExito" runat="server" Visible="false" CssClass="alert-success-ui mb-3">
             <i class="bi bi-check-circle-fill"></i>
             <asp:Label ID="lblMensajeExito" runat="server"></asp:Label>
         </asp:Panel>
-        <asp:Panel ID="pnlMensajeAviso" runat="server" Visible="false" CssClass="alert alert-warning d-flex align-items-center gap-2">
+        <asp:Panel ID="pnlMensajeAviso" runat="server" Visible="false" CssClass="alert-warning-ui mb-3">
             <i class="bi bi-exclamation-triangle-fill"></i>
             <asp:Label ID="lblMensajeAviso" runat="server"></asp:Label>
         </asp:Panel>
@@ -353,8 +356,8 @@
                             <asp:TextBox ID="txtEvolucionClinica" runat="server" ClientIDMode="Static" TextMode="MultiLine" Rows="8" MaxLength="2000"
                                 CssClass="cl-atencion-textarea form-control rounded-bottom rounded-top-0 border shadow-none"
                                 placeholder="Describa el examen físico, los hallazgos, el diagnóstico presuntivo o de certeza y el plan terapéutico..."></asp:TextBox>
-                            <div id="lblErrorEvolucionCliente" class="text-danger small mt-1 d-none">Complete la evolución clínica antes de cerrar el turno.</div>
-                            <asp:Label ID="lblErrorEvolucion" runat="server" Visible="false" CssClass="d-block text-danger small mt-1"></asp:Label>
+                            <div id="lblErrorEvolucionCliente" class="field-error d-none">Complete la evolución clínica antes de cerrar el turno.</div>
+                            <asp:Label ID="lblErrorEvolucion" runat="server" Visible="false" CssClass="field-error"></asp:Label>
                         </div>
 
                         <!-- Prescripción (opcional) -->
@@ -413,7 +416,8 @@
                             </div>
                         </div>
 
-                        <asp:Panel ID="pnlErrorAccion" runat="server" Visible="false" CssClass="alert alert-danger py-2 cl-text-13">
+                        <asp:Panel ID="pnlErrorAccion" runat="server" Visible="false" CssClass="alert-error-ui mb-3">
+                            <i class="bi bi-exclamation-circle-fill"></i>
                             <asp:Label ID="lblErrorAccion" runat="server"></asp:Label>
                         </asp:Panel>
 

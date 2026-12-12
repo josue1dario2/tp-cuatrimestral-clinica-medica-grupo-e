@@ -60,6 +60,15 @@ namespace Clinica_Medica_Grupo_e
         protected global::System.Web.UI.WebControls.DropDownList ddlPaciente;
 
         /// <summary>
+        /// lblErrorPaciente control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblErrorPaciente;
+
+        /// <summary>
         /// pnlCoberturaPaciente control.
         /// </summary>
         /// <remarks>
@@ -96,6 +105,15 @@ namespace Clinica_Medica_Grupo_e
         protected global::System.Web.UI.WebControls.DropDownList ddlMedico;
 
         /// <summary>
+        /// lblErrorMedico control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblErrorMedico;
+
+        /// <summary>
         /// lblTurnoTrabajoInfo control.
         /// </summary>
         /// <remarks>
@@ -114,6 +132,15 @@ namespace Clinica_Medica_Grupo_e
         protected global::System.Web.UI.WebControls.TextBox txtFecha;
 
         /// <summary>
+        /// lblErrorFecha control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblErrorFecha;
+
+        /// <summary>
         /// ddlHora control.
         /// </summary>
         /// <remarks>
@@ -130,6 +157,15 @@ namespace Clinica_Medica_Grupo_e
         /// To modify move field declaration from designer file to code-behind file.
         /// </remarks>
         protected global::System.Web.UI.WebControls.Label lblEstadoHorario;
+
+        /// <summary>
+        /// lblErrorHora control.
+        /// </summary>
+        /// <remarks>
+        /// Auto-generated field.
+        /// To modify move field declaration from designer file to code-behind file.
+        /// </remarks>
+        protected global::System.Web.UI.WebControls.Label lblErrorHora;
 
         /// <summary>
         /// txtObservaciones control.

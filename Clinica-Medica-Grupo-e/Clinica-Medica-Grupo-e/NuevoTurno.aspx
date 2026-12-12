@@ -62,8 +62,8 @@
 
         <asp:UpdatePanel ID="updTurno" runat="server">
             <ContentTemplate>
-                <asp:Label ID="lblMensajeError" runat="server" CssClass="alert alert-danger d-block mb-3 shadow-sm" Visible="false"></asp:Label>
-                <asp:Label ID="lblMensajeExito" runat="server" CssClass="alert alert-success d-block mb-3 shadow-sm" Visible="false"></asp:Label>
+                <asp:Label ID="lblMensajeError" runat="server" CssClass="alert-error-ui mb-3 shadow-sm" Visible="false"></asp:Label>
+                <asp:Label ID="lblMensajeExito" runat="server" CssClass="alert-success-ui mb-3 shadow-sm" Visible="false"></asp:Label>
 
                 <div class="card card-custom p-4 p-md-5 mb-4 shadow-sm border-0">
 
@@ -79,6 +79,7 @@
                                 </label>
                                 <asp:DropDownList ID="ddlPaciente" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlPaciente_SelectedIndexChanged">
                                 </asp:DropDownList>
+                                <asp:Label ID="lblErrorPaciente" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                             </div>
                             <div class="col-12 col-md-4">
                                 <a href="FormularioPaciente.aspx" class="btn btn-outline-secondary w-100 d-flex align-items-center justify-content-center gap-1 py-2" style="font-size: 13px;">
@@ -107,9 +108,6 @@
                                 </label>
                                 <asp:DropDownList ID="ddlEspecialidad" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlEspecialidad_SelectedIndexChanged">
                                 </asp:DropDownList>
-                                <span class="text-muted d-block mt-1" style="font-size: 11.5px;">
-                                    Si no selecciona ninguna, se listarán todos los médicos disponibles.
-                                </span>
                             </div>
 
                             <div class="col-12 col-md-6">
@@ -118,6 +116,7 @@
                                 </label>
                                 <asp:DropDownList ID="ddlMedico" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlMedico_SelectedIndexChanged">
                                 </asp:DropDownList>
+                                <asp:Label ID="lblErrorMedico" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                                 <div class="mt-1">
                                     <asp:Label ID="lblTurnoTrabajoInfo" runat="server" CssClass="badge rounded-pill bg-light text-secondary border" Visible="false"></asp:Label>
                                 </div>
@@ -136,9 +135,7 @@
                                     Fecha de la Cita <span class="text-danger">*</span>
                                 </label>
                                 <asp:TextBox ID="txtFecha" runat="server" TextMode="Date" CssClass="form-control" AutoPostBack="true" OnTextChanged="txtFecha_TextChanged"></asp:TextBox>
-                                <span class="text-muted d-block mt-1" style="font-size: 11.5px;">
-                                    Debe ser igual o posterior al día de hoy.
-                                </span>
+                                <asp:Label ID="lblErrorFecha" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                             </div>
 
                             <div class="col-12 col-md-6">
@@ -147,9 +144,8 @@
                                 </label>
                                 <asp:DropDownList ID="ddlHora" runat="server" CssClass="form-select" AutoPostBack="true" OnSelectedIndexChanged="ddlHora_SelectedIndexChanged">
                                 </asp:DropDownList>
-                                <span class="text-muted d-block mt-1" style="font-size: 11.5px;">
-                                    <asp:Label ID="lblEstadoHorario" runat="server" Text="Seleccione médico y fecha para ver los horarios disponibles."></asp:Label>
-                                </span>
+                                <asp:Label ID="lblEstadoHorario" runat="server" CssClass="field-helper" Visible="false"></asp:Label>
+                                <asp:Label ID="lblErrorHora" runat="server" CssClass="field-error" Visible="false"></asp:Label>
                             </div>
                         </div>
                     </div>

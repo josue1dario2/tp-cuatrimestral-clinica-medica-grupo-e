@@ -43,6 +43,7 @@ namespace Clinica_Medica_Grupo_e
             CargarMedicos();
 
             DateTime fechaSugerida = FeriadoService.ObtenerProximoDiaHabil(DateTime.Today);
+            txtFecha.Attributes["min"] = DateTime.Today.ToString("yyyy-MM-dd");
             txtFecha.Text = fechaSugerida.ToString("yyyy-MM-dd");
 
             CargarHorariosDisponibles();
@@ -139,6 +140,9 @@ namespace Clinica_Medica_Grupo_e
         private void CargarHorariosDisponibles()
         {
             ddlHora.Items.Clear();
+            ddlHora.CssClass = "form-select";
+            lblEstadoHorario.Visible = false;
+            lblEstadoHorario.CssClass = "field-helper";
 
             int idMedico = 0;
             int.TryParse(ddlMedico.SelectedValue, out idMedico);
@@ -147,14 +151,12 @@ namespace Clinica_Medica_Grupo_e
             if (!DateTime.TryParse(txtFecha.Text, out fecha))
             {
                 ddlHora.Items.Add(new ListItem("-- Ingrese una fecha válida --", "0"));
-                lblEstadoHorario.Text = "Fecha inválida.";
                 return;
             }
 
             if (fecha.Date < DateTime.Today)
             {
                 ddlHora.Items.Add(new ListItem("-- Fecha pasada no disponible --", "0"));
-                lblEstadoHorario.Text = "La fecha no puede ser anterior al día de hoy.";
                 return;
             }
 
@@ -162,14 +164,12 @@ namespace Clinica_Medica_Grupo_e
             if (!FeriadoService.EsDiaHabilClinica(fecha, out motivoNoHabil))
             {
                 ddlHora.Items.Add(new ListItem("-- Sin atención (día no hábil) --", "0"));
-                lblEstadoHorario.Text = motivoNoHabil;
                 return;
             }
 
             if (idMedico <= 0)
             {
                 ddlHora.Items.Add(new ListItem("-- Seleccione un médico primero --", "0"));
-                lblEstadoHorario.Text = "Seleccione médico para ver horarios.";
                 return;
             }
 
@@ -210,9 +210,19 @@ namespace Clinica_Medica_Grupo_e
                 }
             }
 
-            lblEstadoHorario.Text = disponibles > 0
-                ? string.Format("{0} horario{1} disponible{1} para el día seleccionado.", disponibles, disponibles > 1 ? "s" : "")
-                : "No hay horarios libres para este médico en la fecha elegida.";
+            if (disponibles > 0)
+            {
+                lblEstadoHorario.CssClass = "field-helper";
+                lblEstadoHorario.Text = string.Format("{0} horario{1} disponible{1} para el día seleccionado.", disponibles, disponibles > 1 ? "s" : "");
+                lblEstadoHorario.Visible = true;
+            }
+            else
+            {
+                ddlHora.CssClass = "form-select input-warning";
+                lblEstadoHorario.CssClass = "field-warning";
+                lblEstadoHorario.Text = "<span class='material-symbols-outlined' style='font-size:16px;'>warning</span><span>No hay horarios libres para este médico en la fecha elegida.</span>";
+                lblEstadoHorario.Visible = true;
+            }
         }
 
         private void ActualizarInfoTurnoTrabajo()
@@ -330,17 +340,19 @@ namespace Clinica_Medica_Grupo_e
         protected void txtFecha_TextChanged(object sender, EventArgs e)
         {
             OcultarAlertas();
+            txtFecha.Attributes["min"] = DateTime.Today.ToString("yyyy-MM-dd");
+
             DateTime fecha;
             if (DateTime.TryParse(txtFecha.Text, out fecha))
             {
                 string motivoNoHabil;
                 if (fecha.Date < DateTime.Today)
                 {
-                    MostrarError("La fecha del turno no puede ser anterior al día de hoy.");
+                    MostrarErrorCampo(txtFecha, lblErrorFecha, "La fecha del turno no puede ser anterior al día de hoy.");
                 }
                 else if (!FeriadoService.EsDiaHabilClinica(fecha, out motivoNoHabil))
                 {
-                    MostrarError(motivoNoHabil);
+                    MostrarErrorCampo(txtFecha, lblErrorFecha, motivoNoHabil);
                 }
             }
 
@@ -368,7 +380,7 @@ namespace Clinica_Medica_Grupo_e
                 int.TryParse(ddlPaciente.SelectedValue, out idPaciente);
                 if (idPaciente <= 0)
                 {
-                    MostrarError("Por favor seleccione un paciente titular.");
+                    MostrarErrorCampo(ddlPaciente, lblErrorPaciente, "Seleccione un paciente titular.");
                     ddlPaciente.Focus();
                     return;
                 }
@@ -377,7 +389,7 @@ namespace Clinica_Medica_Grupo_e
                 int.TryParse(ddlMedico.SelectedValue, out idMedico);
                 if (idMedico <= 0)
                 {
-                    MostrarError("Por favor seleccione el profesional médico.");
+                    MostrarErrorCampo(ddlMedico, lblErrorMedico, "Seleccione el profesional médico.");
                     ddlMedico.Focus();
                     return;
                 }
@@ -397,7 +409,7 @@ namespace Clinica_Medica_Grupo_e
 
                 if (idEspecialidad <= 0)
                 {
-                    MostrarError("Por favor seleccione una especialidad médica.");
+                    MostrarError("Seleccione una especialidad médica.");
                     ddlEspecialidad.Focus();
                     return;
                 }
@@ -405,14 +417,14 @@ namespace Clinica_Medica_Grupo_e
                 DateTime fecha;
                 if (!DateTime.TryParse(txtFecha.Text, out fecha))
                 {
-                    MostrarError("Por favor ingrese una fecha válida para la cita.");
+                    MostrarErrorCampo(txtFecha, lblErrorFecha, "Ingrese una fecha válida para la cita.");
                     txtFecha.Focus();
                     return;
                 }
 
                 if (fecha.Date < DateTime.Today)
                 {
-                    MostrarError("La fecha de la cita no puede ser anterior al día de hoy.");
+                    MostrarErrorCampo(txtFecha, lblErrorFecha, "La fecha de la cita no puede ser anterior al día de hoy.");
                     txtFecha.Focus();
                     return;
                 }
@@ -420,7 +432,7 @@ namespace Clinica_Medica_Grupo_e
                 string motivoDiaNoHabil;
                 if (!FeriadoService.EsDiaHabilClinica(fecha, out motivoDiaNoHabil))
                 {
-                    MostrarError(motivoDiaNoHabil);
+                    MostrarErrorCampo(txtFecha, lblErrorFecha, motivoDiaNoHabil);
                     txtFecha.Focus();
                     return;
                 }
@@ -429,7 +441,8 @@ namespace Clinica_Medica_Grupo_e
                 int.TryParse(ddlHora.SelectedValue, out hora);
                 if (hora <= 0)
                 {
-                    MostrarError("Por favor seleccione un horario disponible de atención.");
+                    lblEstadoHorario.Visible = false;
+                    MostrarErrorCampo(ddlHora, lblErrorHora, "Seleccione un horario disponible de atención.");
                     ddlHora.Focus();
                     return;
                 }
@@ -506,15 +519,37 @@ namespace Clinica_Medica_Grupo_e
 
         private void MostrarError(string mensaje)
         {
-            lblMensajeError.Text = "<div class='d-flex align-items-center gap-2'><span class='material-symbols-outlined'>error</span><span>" + mensaje + "</span></div>";
+            lblMensajeError.Text = "<span class='material-symbols-outlined'>error</span><span>" + mensaje + "</span>";
             lblMensajeError.Visible = true;
             lblMensajeExito.Visible = false;
+        }
+
+        private void MostrarErrorCampo(WebControl control, Label lblError, string mensaje)
+        {
+            if (control != null && !control.CssClass.Contains("input-error"))
+                control.CssClass = (control.CssClass + " input-error").Trim();
+
+            if (lblError != null)
+            {
+                lblError.Text = mensaje;
+                lblError.Visible = true;
+            }
         }
 
         private void OcultarAlertas()
         {
             lblMensajeError.Visible = false;
             lblMensajeExito.Visible = false;
+
+            ddlPaciente.CssClass = "form-select";
+            ddlMedico.CssClass = "form-select";
+            txtFecha.CssClass = "form-control";
+            ddlHora.CssClass = "form-select";
+
+            lblErrorPaciente.Visible = false;
+            lblErrorMedico.Visible = false;
+            lblErrorFecha.Visible = false;
+            lblErrorHora.Visible = false;
         }
 
         #endregion
